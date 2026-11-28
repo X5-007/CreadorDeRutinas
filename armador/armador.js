@@ -1,13 +1,17 @@
 /* =========================================================================
-   ARMADOR DE RUTINAS
+   ARMADOR DE RUTINAS  (versión simple)
    =========================================================================
    Tres columnas: biblioteca de ejercicios · días de la semana · acciones.
 
-   Lo que hace por ti:
-   - Publica la rutina en el repositorio con un botón (necesita el token de
-     GitHub, que se configura desde la barra de arriba).
-   - Sube los GIF de los ejercicios directamente desde tu computadora.
-   - Cifra cada rutina: la clave viaja en el link, nunca en el repositorio.
+   Qué hace:
+   - Publica cada rutina como una página completa y fija, en su propia
+     carpeta del repositorio. El link es solo la dirección: sin clave, sin
+     "#", sin cifrado. Si el link llega entero, la rutina abre.
+   - Sube los GIF de los ejercicios desde tu computadora.
+   - Genera las imágenes para compartir.
+
+   Las rutinas viejas (cifradas, con #k=...) se siguen abriendo y editando.
+   Al volver a publicarlas quedan en el formato nuevo y SU LINK NO CAMBIA.
 
    Tus datos de coach salen de coach.js.
    ========================================================================= */
@@ -37,21 +41,25 @@
   const SITIO_DEF = (typeof COACH_DATOS !== 'undefined' && COACH_DATOS.sitio)
     || 'https://x5-007.github.io/CreadorDeRutinas';
 
+  /* Nombres que no se pueden usar de código: son carpetas del sitio. */
+  const RESERVADOS = ['armador', 'base', 'clips', 'img', 'vista-previa', 'index', '404'];
+
   const esc = (v) => String(v == null ? '' : v)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;')
     .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-  const hoy = () => new Date().toISOString().slice(0, 10);
+  /* Fecha de HOY en tu zona horaria (no en UTC, que adelanta el día de noche). */
+  const hoy = () => {
+    const d = new Date();
+    return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  };
+
+  const norm = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .toLowerCase().replace(/\s+/g, ' ').trim();
 
   /* =====================================================================
-     CIFRADO
+     RUTINAS VIEJAS (cifradas): solo para poder abrirlas y editarlas
      ===================================================================== */
-  const aB64 = (buf) => {
-    const b = new Uint8Array(buf);
-    let s = '';
-    for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode.apply(null, b.subarray(i, i + 8192));
-    return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  };
   const deB64 = (s) => {
     const base = String(s).replace(/-/g, '+').replace(/_/g, '/');
     const bin = atob(base + '==='.slice((base.length + 3) % 4));
@@ -59,19 +67,6 @@
     for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
     return out;
   };
-  const hayCripto = () => !!(window.crypto && crypto.subtle);
-
-  async function nuevaClave() {
-    const k = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']);
-    return aB64(await crypto.subtle.exportKey('raw', k));
-  }
-  async function cifrar(obj, claveB64) {
-    const clave = await crypto.subtle.importKey('raw', deB64(claveB64), { name: 'AES-GCM' }, false, ['encrypt']);
-    const iv = crypto.getRandomValues(new Uint8Array(12));
-    const datos = new TextEncoder().encode(JSON.stringify(obj));
-    const cif = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, clave, datos);
-    return { v: 1, iv: aB64(iv), d: aB64(cif) };
-  }
   async function descifrar(sobre, claveB64) {
     const clave = await crypto.subtle.importKey('raw', deB64(claveB64), { name: 'AES-GCM' }, false, ['decrypt']);
     const plano = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: deB64(sobre.iv) }, clave, deB64(sobre.d));
@@ -82,8 +77,8 @@
      ESTADO
      ===================================================================== */
   const vacio = () => ({
-    version: 3,
-    alumno: '', slug: '', clave: '', objetivo: '', paquete: '', vigencia: '',
+    version: 4,
+    alumno: '', slug: '', objetivo: '', paquete: '', vigencia: '',
     actualizado: hoy(), nota: '', sitio: SITIO_DEF, dias: [],
   });
 
@@ -93,6 +88,9 @@
   let busqueda = '';
   let extras = [];
   let llavero = [];
+  /* Código de la rutina que abriste para editar. Sirve para avisarte si
+     estás a punto de pisar la rutina de otra alumna. */
+  let slugAbierto = '';
 
   const leerLS = (k, def) => { try { return JSON.parse(localStorage.getItem(k)) || def; } catch (e) { return def; } };
   const escribirLS = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -138,7 +136,8 @@
     for (let i = 0; i < n; i++) s += abc[b[i] % abc.length];
     return s;
   }
-  const slugAuto = () => `r-${codigo(4)}-${codigo(4)}`;
+  /* El link es la única "contraseña" de la rutina: por eso es largo y al azar. */
+  const slugAuto = () => `r-${codigo(6)}-${codigo(6)}`;
 
   function fechaLarga(iso) {
     const p = String(iso || '').split('-');
@@ -147,12 +146,8 @@
                'agosto','septiembre','octubre','noviembre','diciembre'][Number(p[1]) - 1];
     return m ? `${Number(p[2])} de ${m} de ${p[0]}` : iso;
   }
-  const nombrePila = () => (R.alumno || '').trim().split(/\s+/)[0] || '';
   const base = () => (R.sitio || SITIO_DEF).replace(/\/+$/, '');
-  function urlRutina() {
-    const u = `${base()}/${R.slug || 'r-xxxx'}/`;
-    return R.clave ? `${u}#k=${R.clave}` : u;
-  }
+  const urlRutina = () => `${base()}/${R.slug || 'r-xxxx'}/`;
   const esVideo = (f) => /\.(mp4|webm|mov)$/i.test(f || '');
 
   let toastT;
@@ -335,11 +330,11 @@
   }
 
   /* =====================================================================
-     DATOS Y PLANTILLA
+     DATOS DE LA RUTINA
      ===================================================================== */
   function datosRutina() {
     return {
-      version: 3,
+      version: 4,
       alumno: R.alumno.trim(), objetivo: R.objetivo.trim(), paquete: R.paquete.trim(),
       vigencia: R.vigencia.trim(), actualizado: R.actualizado, nota: R.nota.trim(),
       coach: COACH,
@@ -358,29 +353,232 @@
     };
   }
 
-  /* El WhatsApp del coach va sin cifrar SOLO en las páginas pausadas, para
-     que la alumna tenga a quién escribirle sin poder leer la rutina. */
-  function waCoach() {
-    const num = String(COACH.whatsapp || '').replace(/\D/g, '');
-    if (!num) return '';
-    const txt = `Hola ${COACH.nombre}, quiero reactivar mi rutina.`;
-    return `https://wa.me/${COACH.lada || '52'}${num}?text=${encodeURIComponent(txt)}`;
+  /* =====================================================================
+     LA PÁGINA DE LA ALUMNA
+     =====================================================================
+     Se arma ENTERA aquí, al publicar: la rutina ya viene escrita en el
+     HTML. No hay que descifrar nada ni esperar a ningún archivo de
+     JavaScript para ver los ejercicios; si algo falla, lo peor que pasa es
+     que los videos no arrancan solos. */
+
+  /* <RENDER> */
+  const ICONOS = {
+    objetivo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg>',
+    calendario: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>',
+    paquete: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>',
+    nota: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>',
+    pesa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 10v4M2.5 9v6M7 8v8M17 8v8M21.5 9v6M20 10v4M7 12h10"/></svg>',
+    whatsapp: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.5-1.3A9 9 0 1 0 12 3zm0 16.2a7.2 7.2 0 0 1-3.7-1l-.3-.2-2.7.8.8-2.6-.2-.3A7.2 7.2 0 1 1 12 19.2zm4-5.4c-.2-.1-1.3-.6-1.5-.7-.2-.1-.3-.1-.5.1s-.6.7-.7.9-.3.2-.5.1a5.9 5.9 0 0 1-1.7-1 6.4 6.4 0 0 1-1.2-1.5c-.1-.2 0-.3.1-.4l.3-.4c.1-.1.1-.2.2-.4a.4.4 0 0 0 0-.4c-.1-.1-.5-1.2-.7-1.6s-.4-.4-.5-.4h-.4a.9.9 0 0 0-.6.3 2.6 2.6 0 0 0-.8 2c0 1.2.9 2.3 1 2.5s1.7 2.6 4.2 3.6a5.4 5.4 0 0 0 3.2.2 2.4 2.4 0 0 0 1.5-1.1c.2-.4.2-.7.1-.8s-.2-.1-.4-.2z"/></svg>',
+  };
+
+  const esAnimado = (f) => /\.(gif|webp|png|jpe?g)$/i.test(f || '');
+
+  function fechaLargaR(iso) {
+    const p = String(iso || '').split('-');
+    if (p.length !== 3) return iso || '';
+    const m = ['enero','febrero','marzo','abril','mayo','junio','julio',
+               'agosto','septiembre','octubre','noviembre','diciembre'][Number(p[1]) - 1];
+    return m ? `${Number(p[2])} de ${m} de ${p[0]}` : iso;
   }
 
-  /* ctx permite generar la página de una rutina que no es la del editor
-     (por ejemplo al pausar una del llavero). Sin ctx usa la actual. */
-  function plantilla(sobre, extraHead, ctx) {
-    const c = Object.assign(
-      { sitio: base(), slug: R.slug, alumno: R.alumno, estado: 'activa' }, ctx || {});
-    const raiz = String(c.sitio || SITIO_DEF).replace(/\/+$/, '');
-    const url = `${raiz}/${c.slug}/`;
-    const pila = String(c.alumno || '').trim().split(/\s+/)[0] || '';
+  function tarjetaHTML(ej, n) {
+    const media = ej.clip
+      ? (esAnimado(ej.clip)
+          ? `<img src="../clips/${esc(ej.clip)}" alt="" loading="lazy">`
+          : `<video class="ej__video" muted loop playsinline preload="none" disablepictureinpicture
+                ${ej.poster ? `poster="../clips/${esc(ej.poster)}"` : ''}
+                data-src="../clips/${esc(ej.clip)}"></video>`)
+      : (ej.poster
+          ? `<img src="../clips/${esc(ej.poster)}" alt="" loading="lazy">`
+          : `<div class="ej__media--vacio" style="width:100%;height:100%">${ICONOS.pesa}</div>`);
+
+    const datos = [
+      ej.series ? `<span class="dato dato--series"><b>${esc(ej.series)}</b><span>series</span></span>` : '',
+      ej.reps ? `<span class="dato"><b>${esc(ej.reps)}</b><span>reps</span></span>` : '',
+      ej.descanso ? `<span class="dato"><b>${esc(ej.descanso)}</b><span>descanso</span></span>` : '',
+    ].filter(Boolean).join('');
+
+    return `
+        <article class="ej">
+          <div class="ej__media">
+            <span class="ej__num">${n}</span>
+            ${media}
+          </div>
+          <div class="ej__cuerpo">
+            <h4 class="ej__nombre">${esc(ej.nombre || 'Ejercicio')}</h4>
+            ${datos ? `<div class="ej__datos">${datos}</div>` : ''}
+            ${ej.nota ? `<div class="ej__nota">${ICONOS.nota}<span>${esc(ej.nota)}</span></div>` : ''}
+          </div>
+        </article>`;
+  }
+
+  function panelHTML(dia, i, totalDias) {
+    const bloques = (dia.bloques || []).filter((b) => (b.ejercicios || []).length);
+    let n = 0;
+    const cuerpo = bloques.map((bl) => `
+        <section class="bloque">
+          <h3 class="bloque__titulo">${esc(bl.grupo || 'Ejercicios')}</h3>
+          <div class="ejercicios">
+            ${(bl.ejercicios || []).map((ej) => tarjetaHTML(ej, ++n)).join('')}
+          </div>
+        </section>`).join('');
+
+    return `
+        <section class="dia" data-dia="${i}">
+          <div class="caja">
+            <header class="dia__cabeza">
+              <p class="antetitulo">Día ${i + 1} de ${totalDias}</p>
+              <h2>${esc(dia.nombre || 'Día ' + (i + 1))}</h2>
+              ${dia.enfoque ? `<p>${esc(dia.enfoque)}</p>` : ''}
+            </header>
+            ${cuerpo || '<p>Día de descanso.</p>'}
+          </div>
+        </section>`;
+  }
+
+  function cuerpoHTML(d) {
+    const coach = d.coach || {};
+    const dias = Array.isArray(d.dias) ? d.dias : [];
+
+    const total = dias.reduce((a, dia) =>
+      a + (dia.bloques || []).reduce((b, bl) => b + (bl.ejercicios || []).length, 0), 0);
+    const resumen = [];
+    if (dias.length) resumen.push(`${dias.length} ${dias.length === 1 ? 'día' : 'días'} de entrenamiento`);
+    if (total) resumen.push(`${total} ejercicios`);
+
+    const chips = [];
+    if (d.objetivo) chips.push({ i: 'objetivo', t: d.objetivo, oro: true });
+    if (d.paquete) chips.push({ i: 'paquete', t: d.paquete });
+    if (d.vigencia) chips.push({ i: 'calendario', t: d.vigencia });
+    if (d.actualizado) chips.push({ i: 'nota', t: 'Actualizada el ' + fechaLargaR(d.actualizado) });
+
+    const num = String(coach.whatsapp || '').replace(/\D/g, '');
+    const wa = num
+      ? `https://wa.me/${coach.lada || '52'}${num}?text=${encodeURIComponent(`Hola ${coach.nombre || ''}, tengo una duda con mi rutina.`)}`
+      : '';
+
+    const tabs = dias.map((dia, i) => `
+        <button class="dia-tab${i === 0 ? ' activa' : ''}" data-dia="${i}" type="button">
+          <strong>${esc(dia.nombre || 'Día ' + (i + 1))}</strong>
+          ${dia.enfoque ? `<span>${esc(dia.enfoque)}</span>` : ''}
+        </button>`).join('');
+
+    const paneles = dias.length
+      ? dias.map((dia, i) => panelHTML(dia, i, dias.length)).join('')
+      : '<div class="caja" style="padding-block:40px"><p>Esta rutina todavía no tiene días cargados.</p></div>';
+
+    return `
+<header class="barra" id="barra">
+  <div class="caja barra__interior">
+    <img class="barra__foto" src="../img/perfil.webp" alt=""
+         onerror="this.onerror=null;this.src='../img/perfil.png'">
+    <div>
+      <div class="barra__nombre" id="coachNombre">${esc(coach.nombre || '')}</div>
+      <div class="barra__rol" id="coachRol">${esc(coach.rol || '')}</div>
+    </div>
+  </div>
+</header>
+
+<section class="ficha">
+  <div class="caja ficha__interior">
+    <p class="antetitulo">Plan de entrenamiento</p>
+    <h1 id="alumno">${esc(d.alumno || 'Tu rutina')}</h1>
+    <p class="ficha__resumen" id="resumen">${esc(resumen.join(' · '))}</p>
+    <div class="ficha__chips" id="chips">${chips.map((c) =>
+      `<span class="chip${c.oro ? ' chip--oro' : ''}">${ICONOS[c.i]}${esc(c.t)}</span>`).join('')}</div>
+    ${d.nota ? `<div class="nota-coach" id="notaCoach">${ICONOS.nota}<p>${esc(d.nota)}</p></div>` : ''}
+  </div>
+</section>
+
+${dias.length ? `<nav class="dias" id="dias" aria-label="Días de entrenamiento">
+  <div class="caja dias__scroll" id="diasTabs">${tabs}
+  </div>
+</nav>` : ''}
+
+<div id="diasPaneles">${paneles}
+</div>
+
+<footer class="pie">
+  <div class="caja">
+    <img class="pie__foto" src="../img/perfil.webp" alt=""
+         onerror="this.onerror=null;this.src='../img/perfil.png'">
+    <strong id="pieNombre">${esc(coach.nombre || '')}</strong>
+    <p id="pieRol">${esc(coach.rol || '')}</p>
+  </div>
+</footer>
+
+${wa ? `<a class="wa-boton" id="waBoton" href="${esc(wa)}">${ICONOS.whatsapp}<span>Dudas con tu rutina</span></a>` : ''}`;
+  }
+  /* </RENDER> */
+
+  /* Lo único que corre en el teléfono de la alumna: cambiar de día con las
+     pestañas y arrancar los videos que se ven. Va dentro de la propia página,
+     así que no depende de ningún otro archivo. Sin él, la rutina se lee igual:
+     todos los días salen uno debajo del otro. */
+  const SCRIPT_ALUMNA = `
+(function(){
+  var barra=document.getElementById('barra');
+  var tabs=document.getElementById('diasTabs');
+  var pan=document.getElementById('diasPaneles');
+  var menos=false;
+  try{menos=window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
+  function fija(){if(barra)barra.classList.toggle('esta-fija',window.scrollY>8);}
+  fija();window.addEventListener('scroll',fija,{passive:true});
+  function activar(v){
+    if(!v.getAttribute('src'))v.src=v.getAttribute('data-src');
+    var p=v.play();
+    if(p&&p.then){p.then(function(){v.parentNode.classList.remove('bloqueado');},function(){v.parentNode.classList.add('bloqueado');});}
+  }
+  var obs=null;
+  if('IntersectionObserver' in window&&!menos){
+    obs=new IntersectionObserver(function(es){
+      es.forEach(function(en){var v=en.target;if(en.isIntersecting)activar(v);else if(!v.paused)v.pause();});
+    },{rootMargin:'120px 0px',threshold:0.2});
+  }
+  function visibles(){
+    var vs=document.querySelectorAll('.dia:not([hidden]) .ej__video');
+    for(var i=0;i<vs.length;i++){
+      if(obs)obs.observe(vs[i]);
+      else if(!menos)activar(vs[i]);
+      else vs[i].parentNode.classList.add('bloqueado');
+    }
+  }
+  var ps=pan?pan.querySelectorAll('.dia'):[];
+  for(var i=1;i<ps.length;i++)ps[i].hidden=true;
+  document.documentElement.classList.remove('sin-js');
+  if(tabs){
+    tabs.addEventListener('click',function(e){
+      var b=e.target.closest?e.target.closest('.dia-tab'):null;if(!b)return;
+      var idx=b.getAttribute('data-dia');
+      var bs=tabs.querySelectorAll('.dia-tab');
+      for(var j=0;j<bs.length;j++)bs[j].classList.toggle('activa',bs[j]===b);
+      for(var k=0;k<ps.length;k++)ps[k].hidden=ps[k].getAttribute('data-dia')!==idx;
+      try{b.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'});
+          window.scrollTo({top:pan.offsetTop-110,behavior:'smooth'});}catch(x){}
+      visibles();
+    });
+  }
+  document.addEventListener('click',function(e){
+    var m=e.target.closest?e.target.closest('.ej__media.bloqueado'):null;if(!m)return;
+    var v=m.querySelector('video');if(v)activar(v);
+  });
+  visibles();
+})();`;
+
+  const FUENTES = 'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap';
+
+  /* Página completa de una rutina. `version` es una marca única de cada
+     publicación: sirve para saber cuándo GitHub ya muestra la versión nueva. */
+  function plantilla(d, extraHead, version) {
+    const raiz = base();
+    const url = `${raiz}/${R.slug}/`;
+    const pila = String(d.alumno || '').trim().split(/\s+/)[0] || '';
     const titulo = pila ? `Rutina de ${pila} — ${COACH.nombre}` : `Tu rutina — ${COACH.nombre}`;
     const desc = 'Tu plan día por día, con video de cada ejercicio. Ábrelo desde el link que te mandaron.';
-    const json = JSON.stringify(sobre).replace(/</g, '\\u003c');
+    const json = JSON.stringify(d).replace(/</g, '\\u003c');
 
     return `<!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="sin-js">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -388,6 +586,7 @@
 <meta name="description" content="${esc(desc)}">
 <meta name="theme-color" content="#171512">
 <meta name="robots" content="noindex, nofollow">
+<meta name="version-rutina" content="${esc(version || '')}">
 
 <!-- Vista previa al compartir por WhatsApp -->
 <meta property="og:type" content="article">
@@ -404,53 +603,19 @@
 <meta name="twitter:image" content="${esc(raiz)}/og.jpg">
 ${extraHead || ''}
 <link rel="icon" href="../img/perfil.png">
+<style>.sin-js #dias{display:none!important}</style>
+<link rel="stylesheet" href="../base/rutina.css">
+<!-- Las fuentes cargan sin bloquear: si tardan o no llegan, se lee igual -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../base/rutina.css">
+<link rel="stylesheet" href="${FUENTES}" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="${FUENTES}"></noscript>
 </head>
-<body${c.estado === 'pausada' ? ` data-estado="pausada" data-wa="${esc(waCoach())}"` : ''}>
-
-<header class="barra" id="barra">
-  <div class="caja barra__interior">
-    <img class="barra__foto" src="../img/perfil.webp" alt=""
-         onerror="this.onerror=null;this.src='../img/perfil.png'">
-    <div>
-      <div class="barra__nombre" id="coachNombre"></div>
-      <div class="barra__rol" id="coachRol"></div>
-    </div>
-  </div>
-</header>
-
-<section class="ficha">
-  <div class="caja ficha__interior">
-    <p class="antetitulo">Plan de entrenamiento</p>
-    <h1 id="alumno"></h1>
-    <p class="ficha__resumen" id="resumen"></p>
-    <div class="ficha__chips" id="chips"></div>
-    <div class="nota-coach" id="notaCoach"></div>
-  </div>
-</section>
-
-<nav class="dias" id="dias" aria-label="Días de entrenamiento">
-  <div class="caja dias__scroll" id="diasTabs"></div>
-</nav>
-
-<div id="diasPaneles"></div>
-
-<footer class="pie">
-  <div class="caja">
-    <img class="pie__foto" src="../img/perfil.webp" alt=""
-         onerror="this.onerror=null;this.src='../img/perfil.png'">
-    <strong id="pieNombre"></strong>
-    <p id="pieRol"></p>
-  </div>
-</footer>
-
-<a class="wa-boton" id="waBoton" href="#"></a>
+<body>
+${cuerpoHTML(d)}
 
 <script type="application/json" id="datos">${json}</script>
-<script src="../base/rutina.js"></script>
+<script>${SCRIPT_ALUMNA}</script>
 </body>
 </html>
 `;
@@ -536,6 +701,7 @@ ${todos.map(linea).join('\n')}
     const boton = $(`[data-gif="${CSS.escape(ej.id)}"]`);
     if (boton) boton.classList.add('subiendo');
 
+    const antes = { clip: ej.clip, poster: ej.poster };
     try {
       const nombreClip = `${ej.id}.${ext === 'mov' ? 'mp4' : ext}`;
       const url = URL.createObjectURL(file);
@@ -576,6 +742,7 @@ ${todos.map(linea).join('\n')}
       toast(`GIF de "${ej.nombre}" subido`);
     } catch (e) {
       console.error('[GIF]', e);
+      ej.clip = antes.clip; ej.poster = antes.poster;   // que no quede apuntando a un archivo que no existe
       toast('No se pudo subir: ' + (e.message || e));
     } finally {
       const b2 = $(`[data-gif="${CSS.escape(ej.id)}"]`);
@@ -594,25 +761,60 @@ ${todos.map(linea).join('\n')}
       </div>`).join('');
   }
 
-  async function publicar() {
-    if (!(await validar())) return;
-
-    // Publicar encima de una rutina pausada la volvería a dejar visible sin
-    // avisar. Mejor preguntarlo.
-    const enLlavero = llavero.find((x) => x.slug === R.slug);
-    if (enLlavero && enLlavero.estado === 'pausada'
-      && !confirm(`La rutina de ${R.alumno || R.slug} está en pausa.\n\n`
-        + `Si la publicas ahora vuelve a quedar visible, con el link que tienes aquí.\n\n`
-        + `¿Publicar y reactivarla?`)) return;
-
+  function listoParaPublicar() {
     if (!Publicador.hayToken()) {
       toast('Primero conecta GitHub con el botón de arriba a la derecha');
       abrir('modalToken');
-      return;
+      return false;
     }
+    return true;
+  }
+
+  /* Evita pisar la rutina de otra alumna.
+     Pasaba así: abrías el armador, el borrador seguía siendo el de la alumna
+     anterior (mismo código), le cambiabas el nombre a la nueva y al publicar
+     se sobrescribía la carpeta de la primera. Ahora, si ese código ya está
+     publicado y no lo abriste tú para editarlo, te lo pregunta. */
+  async function confirmarCodigo() {
+    if (slugAbierto === R.slug) return true;
+    const mio = llavero.find((x) => x.slug === R.slug);
+    if (mio && norm(mio.alumno) === norm(R.alumno)) return true;
+
+    const existe = await Publicador.shaDe(`${R.slug}/index.html`);
+    if (!existe) return true;
+
+    return confirm(
+      `Ojo: ya hay una rutina publicada en el código ${R.slug} y no la abriste para editarla.\n\n`
+      + `Si sigues, la REEMPLAZAS con la de ${R.alumno}. Si era de otra alumna, ella dejará de ver la suya.\n\n`
+      + `Para empezar una rutina distinta usa «Usar como base para otra alumna» o «Rutina nueva».\n\n`
+      + `¿Reemplazar de todos modos?`);
+  }
+
+  /* GitHub tarda en publicar. Esto espera a que la página en línea ya sea la
+     versión que acabas de subir (no solo "que responda"). */
+  async function esperarVersion(url, marca, msMax) {
+    const fin = Date.now() + (msMax || 120000);
+    while (Date.now() < fin) {
+      try {
+        const r = await fetch(url + '?t=' + Date.now(), { cache: 'no-store' });
+        if (r.ok && (await r.text()).includes(marca)) return true;
+      } catch (e) {}
+      await new Promise((res) => setTimeout(res, 3000));
+    }
+    return false;
+  }
+
+  async function publicar() {
+    if (!validar()) return;
+    if (!listoParaPublicar()) return;
+
+    let seguir = false;
+    try { seguir = await confirmarCodigo(); }
+    catch (e) { toast(e.message || 'No se pudo comprobar el código'); return; }
+    if (!seguir) return;
 
     const pasos = [
-      { n: 1, txt: 'Cifrando la rutina', estado: 'haciendo' },
+      { n: 1, txt: 'Preparando la rutina', estado: 'haciendo' },
       { n: 2, txt: 'Subiendo al repositorio', estado: '' },
       { n: 3, txt: 'Esperando a que GitHub la publique', estado: '' },
     ];
@@ -622,8 +824,8 @@ ${todos.map(linea).join('\n')}
     abrir('modalPublicar');
 
     try {
-      const sobre = await cifrar(datosRutina(), R.clave);
-      const html = plantilla(sobre);
+      const version = Date.now().toString(36);
+      const html = plantilla(datosRutina(), '', version);
       pasos[0].estado = 'listo'; pasos[1].estado = 'haciendo'; pintarPasos(pasos);
 
       const archivos = [{ ruta: `${R.slug}/index.html`, base64: Publicador.textoABase64(html) }];
@@ -637,15 +839,16 @@ ${todos.map(linea).join('\n')}
 
       pasos[1].estado = 'listo'; pasos[2].estado = 'haciendo'; pintarPasos(pasos);
 
+      slugAbierto = R.slug;
       recordarEnLlavero();
-      const enLinea = await Publicador.esperarEnLinea(`${base()}/${R.slug}/`, 120000);
+      const enLinea = await esperarVersion(`${base()}/${R.slug}/`, `content="${version}"`, 120000);
       pasos[2].estado = enLinea ? 'listo' : 'falla';
       pintarPasos(pasos);
 
       $('#pubTitulo').textContent = enLinea ? 'Rutina publicada' : 'Subida, publicándose';
       $('#pubResultado').innerHTML = `
         <div class="resultado-ok">
-          <strong>${enLinea ? 'Ya puedes mandarle el link.' : 'GitHub está tardando más de lo normal; el link funcionará en unos minutos.'}</strong>
+          <strong>${enLinea ? 'Ya puedes mandarle el link.' : 'GitHub está tardando más de lo normal; el link se actualizará en unos minutos.'}</strong>
           <code>${esc(urlRutina())}</code>
           <div class="modal__acciones" style="margin:0">
             <button class="btn btn--primary" id="pubWa" type="button">Copiar mensaje de WhatsApp</button>
@@ -655,7 +858,6 @@ ${todos.map(linea).join('\n')}
       $('#pubWa').addEventListener('click', copiarMensajeWa);
       $('#pubLink').addEventListener('click', () => copiar(urlRutina(), 'Link copiado'));
 
-      $('#railLink').hidden = false;
       pintarLink();
     } catch (e) {
       console.error('[Publicar]', e);
@@ -666,17 +868,16 @@ ${todos.map(linea).join('\n')}
         <div class="peligro">
           <strong>${esc(e.message || e)}</strong>
           <p>Si el token caducó, genera otro y vuelve a conectarlo desde el botón de la barra.
-             También puedes descargar los archivos y subirlos a mano desde «Sin conexión a GitHub».</p>
+             También puedes descargar el archivo y subirlo a mano desde «Sin conexión a GitHub».</p>
         </div>`;
     }
   }
 
   function recordarEnLlavero() {
     const i = llavero.findIndex((x) => x.slug === R.slug);
-    const entrada = { slug: R.slug, clave: R.clave, alumno: R.alumno,
-                      fecha: R.actualizado, sitio: R.sitio, estado: 'activa' };
+    const entrada = { slug: R.slug, alumno: R.alumno, fecha: R.actualizado, sitio: R.sitio };
     if (i >= 0) llavero[i] = entrada; else llavero.unshift(entrada);
-    llavero = llavero.slice(0, 60);
+    llavero = llavero.slice(0, 200);
     guardarLlavero();
   }
 
@@ -686,25 +887,19 @@ ${todos.map(linea).join('\n')}
   function pintarListaRutinas() {
     if (!llavero.length) {
       $('#listaRutinas').innerHTML = '<p class="vacio">Todavía no has publicado ninguna rutina desde este navegador.<br>'
-        + 'Puedes abrir una con «Abrir desde link» o «Abrir respaldo».</p>';
+        + 'Puedes abrir una con «Abrir desde link».</p>';
       return;
     }
-    $('#listaRutinas').innerHTML = llavero.map((x, i) => {
-      const pausada = x.estado === 'pausada';
-      return `
-      <div class="rut-item${pausada ? ' rut-item--pausada' : ''}">
+    $('#listaRutinas').innerHTML = llavero.map((x, i) => `
+      <div class="rut-item">
         <button class="rut-item__txt" data-abrir="${i}" type="button">
-          <b>${esc(x.alumno || x.slug)}${pausada ? '<i class="rut-sello">en pausa</i>' : ''}</b>
+          <b>${esc(x.alumno || x.slug)}</b>
           <span>${esc(x.slug)} · ${esc(fechaLarga(x.fecha))}</span>
         </button>
         <div class="rut-acc">
-          ${pausada
-            ? `<button class="rut-btn" data-reactivar="${i}" type="button">Reactivar</button>`
-            : `<button class="rut-btn" data-pausar="${i}" type="button">Pausar acceso</button>`}
           <button class="mini-btn mini-btn--del" data-borrarpub="${i}" title="Borrar del servidor" type="button">✕</button>
         </div>
-      </div>`;
-    }).join('');
+      </div>`).join('');
   }
 
   async function abrirDelLlavero(i) {
@@ -712,34 +907,44 @@ ${todos.map(linea).join('\n')}
     if (!x) return;
     cerrar('modalCargar');
     toast('Abriendo ' + (x.alumno || x.slug) + '…');
-    const url = `${(x.sitio || SITIO_DEF).replace(/\/+$/, '')}/${x.slug}/#k=${x.clave}`;
+    // Las rutinas viejas guardaron su clave; las nuevas no la necesitan.
+    const url = `${(x.sitio || SITIO_DEF).replace(/\/+$/, '')}/${x.slug}/` + (x.clave ? `#k=${x.clave}` : '');
     await importarDesdeLink(url);
+  }
+
+  /* Lee los datos de la página publicada: planos en las nuevas, cifrados
+     (y con clave en el link) en las viejas. */
+  async function leerDatos(html, clave) {
+    const m = html.match(/<script type="application\/json" id="datos">([\s\S]*?)<\/script>/);
+    if (!m) throw new Error('sin datos');
+    const sobre = JSON.parse(m[1]);
+    if (Array.isArray(sobre.dias)) return sobre;
+    if (!clave) throw new Error('cifrada');
+    return descifrar(sobre, clave);
   }
 
   async function importarDesdeLink(url) {
     let u;
     try { u = new URL(String(url).trim()); } catch (e) { toast('Ese no parece un link válido'); return; }
     const k = new URLSearchParams(u.hash.replace(/^#/, '')).get('k');
-    if (!k) { toast('Al link le falta la parte del # con la clave'); return; }
 
-    const destino = u.origin + u.pathname.replace(/\/?$/, '/') + 'index.html';
+    const tramos = u.pathname.split('/').filter(Boolean).filter((t) => t !== 'index.html');
+    const carpeta = u.origin + '/' + tramos.join('/') + '/';
     try {
-      const resp = await fetch(destino, { cache: 'no-store' });
+      const resp = await fetch(carpeta + 'index.html?t=' + Date.now(), { cache: 'no-store' });
       if (!resp.ok) throw new Error(resp.status);
-      const html = await resp.text();
-      const m = html.match(/<script type="application\/json" id="datos">([\s\S]*?)<\/script>/);
-      if (!m) throw new Error('sin datos');
-      const datos = await descifrar(JSON.parse(m[1]), k);
-      const tramos = u.pathname.split('/').filter(Boolean);
+      const datos = await leerDatos(await resp.text(), k);
       const slug = tramos[tramos.length - 1];
       const esReal = u.protocol === 'https:' && !/^(localhost|127\.|\[?::1)/.test(u.hostname);
       const sitio = esReal
         ? u.origin + (tramos.length > 1 ? '/' + tramos.slice(0, -1).join('/') : '')
         : (R.sitio || SITIO_DEF);
-      cargarEnEditor(datos, { slug, clave: k, sitio });
+      cargarEnEditor(datos, { slug, sitio });
       toast(`Rutina de ${R.alumno || 'alumno'} cargada`);
     } catch (e) {
-      toast('No se pudo leer esa rutina. Revisa que el link esté completo.');
+      toast(e && e.message === 'cifrada'
+        ? 'Esa rutina es de la versión anterior: pega el link completo, con la parte del #'
+        : 'No se pudo leer esa rutina. Revisa que el link esté completo.');
     }
   }
 
@@ -747,136 +952,17 @@ ${todos.map(linea).join('\n')}
     R = Object.assign(vacio(), {
       alumno: d.alumno || '', objetivo: d.objetivo || '', paquete: d.paquete || '',
       vigencia: d.vigencia || '', actualizado: d.actualizado || hoy(), nota: d.nota || '',
-      slug: (extra && extra.slug) || '', clave: (extra && extra.clave) || '',
+      slug: (extra && extra.slug) || '',
       sitio: (extra && extra.sitio) || SITIO_DEF,
       dias: (d.dias || []).map((dia) => ({
         nombre: dia.nombre || '', enfoque: dia.enfoque || '',
         ejercicios: (dia.bloques || []).reduce((a, bl) => a.concat(bl.ejercicios || []), []),
       })),
     });
+    slugAbierto = R.slug;      // la abriste para editarla: publicar la actualiza, no la pisa
     diaActivo = 0;
     pintarTodo();
     guardar();
-  }
-
-
-  /* =====================================================================
-     ACCESO DEL ALUMNO
-     =====================================================================
-     Pausar = volver a cifrar la rutina con una clave nueva y dejar en su
-     lugar un aviso. El link que ya tiene la alumna deja de servir al
-     instante, y también cualquier copia que haya reenviado. La rutina no
-     se pierde: sigue en el servidor, cifrada con la clave nueva, y al
-     reactivarla se le manda un link nuevo.
-
-     Borrar = quitar la carpeta del repositorio. El link da 404 y no hay
-     vuelta atrás. */
-
-  const raizDe = (x) => String(x.sitio || SITIO_DEF).replace(/\/+$/, '');
-
-  function listoParaPublicar() {
-    if (!hayCripto()) { toast('Ábrelo desde tu sitio con https'); return false; }
-    if (!Publicador.hayToken()) {
-      toast('Primero conecta GitHub con el botón de arriba a la derecha');
-      abrir('modalToken');
-      return false;
-    }
-    return true;
-  }
-
-  /* Lee la rutina que está publicada sin tocar el editor.
-     Prueba con la clave actual y, si no abre, con la anterior: así un corte
-     de luz a medio pausar nunca deja la rutina sin forma de abrirse. */
-  async function leerPublicada(x) {
-    const resp = await fetch(`${raizDe(x)}/${x.slug}/index.html?t=${Date.now()}`, { cache: 'no-store' });
-    if (!resp.ok) throw new Error(`Esa rutina ya no está en línea (error ${resp.status}).`);
-    const html = await resp.text();
-    const m = html.match(/<script type="application\/json" id="datos">([\s\S]*?)<\/script>/);
-    if (!m) throw new Error('Esa página no trae los datos de la rutina.');
-    const sobre = JSON.parse(m[1]);
-    for (const k of [x.clave, x.clavePrevia]) {
-      if (!k) continue;
-      try { return await descifrar(sobre, k); } catch (e) {}
-    }
-    throw new Error('No se pudo descifrar esa rutina con las claves guardadas.');
-  }
-
-  /* GitHub Pages tarda en republicar. Esto confirma que el cambio ya está
-     en línea de verdad antes de decirle al coach que quedó hecho. */
-  async function esperarEstado(x, pausada, msMax) {
-    const fin = Date.now() + (msMax || 120000);
-    const url = `${raizDe(x)}/${x.slug}/index.html`;
-    while (Date.now() < fin) {
-      try {
-        const r = await fetch(url + '?t=' + Date.now(), { cache: 'no-store' });
-        if (r.ok) {
-          const tiene = /data-estado="pausada"/.test(await r.text());
-          if (tiene === pausada) return true;
-        }
-      } catch (e) {}
-      await new Promise((res) => setTimeout(res, 3000));
-    }
-    return false;
-  }
-
-  async function cambiarAcceso(i, aEstado) {
-    const x = llavero[i];
-    if (!x || !listoParaPublicar()) return;
-    const quien = x.alumno || x.slug;
-    const pausar = aEstado === 'pausada';
-
-    const ok = pausar
-      ? confirm(`Pausar el acceso de ${quien}.\n\n`
-        + `El link que ya tiene deja de funcionar al instante, y también cualquier copia que haya reenviado. `
-        + `En su lugar verá un aviso para escribirte por WhatsApp.\n\n`
-        + `La rutina NO se borra. Al reactivarla le mandas un link nuevo.\n\n¿La pauso?`)
-      : confirm(`Reactivar el acceso de ${quien}.\n\n`
-        + `Se genera un link nuevo y te lo copio para WhatsApp. El link viejo seguirá muerto.\n\n¿La reactivo?`);
-    if (!ok) return;
-
-    const btns = $$('#listaRutinas button');
-    btns.forEach((b) => { b.disabled = true; });
-    toast(pausar ? `Pausando a ${quien}…` : `Reactivando a ${quien}…`);
-
-    try {
-      const datos = await leerPublicada(x);
-      const claveNueva = await nuevaClave();
-      const sobre = await cifrar(datos, claveNueva);
-      const html = plantilla(sobre, '', {
-        sitio: raizDe(x), slug: x.slug, alumno: x.alumno, estado: aEstado,
-      });
-
-      // La clave nueva se guarda ANTES de subir, conservando la anterior.
-      // Pase lo que pase a media subida, siempre queda una clave que abre
-      // lo que esté en el servidor.
-      llavero[i] = Object.assign({}, x, { clave: claveNueva, clavePrevia: x.clave });
-      guardarLlavero();
-
-      await Publicador.subir(`${x.slug}/index.html`, Publicador.textoABase64(html),
-        `${pausar ? 'Pausar' : 'Reactivar'} el acceso de ${quien}`);
-
-      llavero[i] = Object.assign({}, llavero[i], { estado: aEstado });
-      guardarLlavero();
-      if (R.slug === x.slug) { R.clave = claveNueva; guardar(); pintarLink(); }
-      pintarListaRutinas();
-
-      toast(pausar ? 'Esperando a que GitHub lo publique…' : 'Esperando a GitHub…');
-      const enLinea = await esperarEstado(llavero[i], pausar, 120000);
-
-      if (pausar) {
-        toast(enLinea
-          ? `Acceso de ${quien} pausado. Su link anterior ya no sirve.`
-          : `Pausa subida. GitHub está tardando; en unos minutos su link dejará de servir.`);
-      } else {
-        const link = `${raizDe(x)}/${x.slug}/#k=${claveNueva}`;
-        copiar(textoWa(x.alumno, link), `${quien} reactivada. Mensaje copiado para WhatsApp.`);
-      }
-    } catch (e) {
-      console.error('[Acceso]', e);
-      alert(`No se pudo ${pausar ? 'pausar' : 'reactivar'}:\n\n${e.message || e}`);
-    } finally {
-      pintarListaRutinas();
-    }
   }
 
   async function borrarPublicada(i) {
@@ -885,8 +971,7 @@ ${todos.map(linea).join('\n')}
     const quien = x.alumno || x.slug;
 
     if (!confirm(`Borrar del servidor la rutina de ${quien}.\n\n`
-      + `Esto NO se puede deshacer: el link dará error 404 y la rutina se pierde `
-      + `si no tienes respaldo.\n\nSi solo quieres cortarle el acceso, usa «Pausar acceso».\n\n¿Sigo?`)) return;
+      + `Esto NO se puede deshacer: su link dará error 404.\n\n¿Sigo?`)) return;
     if ((prompt(`Para confirmar, escribe BORRAR`) || '').trim().toUpperCase() !== 'BORRAR') {
       toast('Cancelado, no se borró nada');
       return;
@@ -908,12 +993,15 @@ ${todos.map(linea).join('\n')}
   /* =====================================================================
      VALIDAR, VISTA PREVIA, DESCARGAS
      ===================================================================== */
-  async function validar() {
-    if (!hayCripto()) { toast('Ábrelo desde tu sitio con https: aquí no se puede cifrar'); return false; }
+  function validar() {
     if (!R.alumno.trim()) { toast('Ponle el nombre del alumno'); $('#fichaAlumno').open = true; $('#fAlumno').focus(); return false; }
     if (!R.dias.length) { toast('Añade al menos un día'); return false; }
     if (!R.slug) { R.slug = slugAuto(); $('#fSlug').value = R.slug; }
-    if (!R.clave) R.clave = await nuevaClave();
+    if (!/^[a-z0-9][a-z0-9-]*$/.test(R.slug) || RESERVADOS.includes(R.slug)) {
+      toast('El código solo puede llevar letras minúsculas, números y guiones (y no puede ser "' + RESERVADOS.join('", "') + '")');
+      $('#fichaAlumno').open = true; $('#fSlug').focus();
+      return false;
+    }
     pintarLink();
     guardar();
     return true;
@@ -928,14 +1016,12 @@ ${todos.map(linea).join('\n')}
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   }
 
-  async function vistaPrevia() {
-    if (!(await validar())) return;
-    const sobre = await cifrar(datosRutina(), R.clave);
-    const extra = `<base href="${new URL('../vista-previa/', location.href).href}">`
-      + `<script>location.hash='k=${R.clave}';<\/script>`;
+  function vistaPrevia() {
+    if (!validar()) return;
+    const extra = `<base href="${new URL('../vista-previa/', location.href).href}">`;
     const w = window.open('', '_blank');
     if (!w) { toast('Tu navegador bloqueó la ventana emergente'); return; }
-    w.document.open(); w.document.write(plantilla(sobre, extra)); w.document.close();
+    w.document.open(); w.document.write(plantilla(datosRutina(), extra, 'previa')); w.document.close();
   }
 
   async function copiar(texto, ok) {
@@ -946,7 +1032,7 @@ ${todos.map(linea).join('\n')}
     const pila = String(alumno || '').trim().split(/\s+/)[0] || 'crack';
     return `Hola ${pila}, aquí está tu rutina 💪\n`
       + `Está dividida por días y cada ejercicio trae su video.\n\n${link}\n\n`
-      + `Ábrela tocando el link completo. Cualquier duda me escribes.`;
+      + `Cualquier duda me escribes.`;
   }
   function copiarMensajeWa() {
     copiar(textoWa(R.alumno, urlRutina()), 'Mensaje copiado, pégalo en WhatsApp');
@@ -954,7 +1040,7 @@ ${todos.map(linea).join('\n')}
 
   const pintarLink = () => {
     $('#linkFinal').textContent = urlRutina();
-    $('#railLink').hidden = !R.clave;
+    $('#railLink').hidden = !R.slug;
     $('#avisoCodigo').textContent = R.slug ? '' : 'se genera solo';
   };
 
@@ -963,7 +1049,7 @@ ${todos.map(linea).join('\n')}
      ===================================================================== */
   let imgs = [];
   async function generarImagenes() {
-    if (!(await validar())) return;
+    if (!validar()) return;
     if (typeof RutinaImagenes === 'undefined') { toast('No se pudo cargar el generador'); return; }
     const btn = $('#btnImagenes');
     const original = btn.textContent;
@@ -1005,15 +1091,17 @@ ${todos.map(linea).join('\n')}
   };
   Object.keys(campos).forEach((id) => {
     $('#' + id).addEventListener('input', (e) => {
-      R[campos[id]] = e.target.value;
+      R[campos[id]] = id === 'fSlug' ? e.target.value.trim().toLowerCase() : e.target.value;
       if (id === 'fAlumno') $('#resumenAlumno').textContent = R.alumno.trim() || 'Datos del alumno';
       pintarLink(); guardar();
     });
   });
 
   $('#btnSlug').addEventListener('click', () => {
-    if (R.slug && !confirm('Si cambias el código, el link anterior deja de funcionar.\n¿Seguro?')) return;
-    R.slug = slugAuto(); $('#fSlug').value = R.slug; pintarLink(); guardar();
+    if (llavero.some((x) => x.slug === R.slug)
+      && !confirm('Esta rutina ya está publicada con este código.\n\n'
+        + 'Si lo cambias se publicará con un link NUEVO; la publicada se queda como está.\n¿Seguro?')) return;
+    R.slug = slugAuto(); slugAbierto = ''; $('#fSlug').value = R.slug; pintarLink(); guardar();
   });
 
   $('#buscar').addEventListener('input', (e) => { busqueda = e.target.value; pintarBiblio(); });
@@ -1128,63 +1216,51 @@ ${todos.map(linea).join('\n')}
   $('#btnPublicar').addEventListener('click', publicar);
   $('#btnVista').addEventListener('click', vistaPrevia);
   $('#btnImagenes').addEventListener('click', generarImagenes);
-  $('#btnCopiarLink').addEventListener('click', async () => {
-    if (!(await validar())) return; copiar(urlRutina(), 'Link copiado, completo con su clave');
+  $('#btnCopiarLink').addEventListener('click', () => {
+    if (!validar()) return; copiar(urlRutina(), 'Link copiado');
   });
-  $('#btnWa').addEventListener('click', async () => {
-    if (!(await validar())) return; copiarMensajeWa();
+  $('#btnWa').addEventListener('click', () => {
+    if (!validar()) return; copiarMensajeWa();
   });
   $('#btnCargar').addEventListener('click', () => { pintarListaRutinas(); abrir('modalCargar'); });
   $('#listaRutinas').addEventListener('click', (e) => {
-    const pausar = e.target.closest('[data-pausar]');
-    if (pausar) { cambiarAcceso(+pausar.dataset.pausar, 'pausada'); return; }
-    const react = e.target.closest('[data-reactivar]');
-    if (react) { cambiarAcceso(+react.dataset.reactivar, 'activa'); return; }
     const del = e.target.closest('[data-borrarpub]');
     if (del) { borrarPublicada(+del.dataset.borrarpub); return; }
     const b = e.target.closest('[data-abrir]');
     if (b) abrirDelLlavero(+b.dataset.abrir);
   });
-  $('#btnNueva').addEventListener('click', async () => {
+
+  $('#btnNueva').addEventListener('click', () => {
     if (!confirm('¿Empezar una rutina nueva? El borrador actual se pierde si no lo has publicado.')) return;
-    R = vacio(); diaActivo = 0;
-    if (hayCripto()) { R.slug = slugAuto(); R.clave = await nuevaClave(); }
+    R = vacio(); R.slug = slugAuto(); slugAbierto = ''; diaActivo = 0;
     pintarTodo(); guardar();
     toast('Listo para una rutina nueva');
   });
 
+  /* Para la segunda alumna en adelante: copia los días y ejercicios, pero con
+     código y link propios. La rutina de la primera no se toca. */
+  $('#btnDuplicar').addEventListener('click', () => {
+    if (!R.dias.length) { toast('Primero arma o abre una rutina para usarla de base'); return; }
+    if (!confirm('Se copian los días y ejercicios para una alumna nueva, con su propio link.\n'
+      + 'La rutina actual no se toca.\n\n¿Continuar?')) return;
+    R.slug = slugAuto(); slugAbierto = '';
+    R.alumno = ''; R.objetivo = ''; R.nota = ''; R.actualizado = hoy();
+    pintarTodo(); guardar();
+    $('#fichaAlumno').open = true; $('#fAlumno').focus();
+    toast('Copia lista. Ponle el nombre de la nueva alumna.');
+  });
+
   // --- Sin conexión ---
-  $('#btnExportar').addEventListener('click', async () => {
-    if (!(await validar())) return;
+  $('#btnExportar').addEventListener('click', () => {
+    if (!validar()) return;
     $('#mRuta').textContent = R.slug;
     abrir('modal');
   });
-  $('#btnFileHtml').addEventListener('click', async () => {
-    const sobre = await cifrar(datosRutina(), R.clave);
-    descargar('index.html', plantilla(sobre), 'text/html');
-  });
-  $('#btnFileJson').addEventListener('click', () => {
-    descargar(`respaldo-${R.slug}.json`,
-      JSON.stringify({ ...R, _aviso: 'NO subas este archivo a GitHub: contiene la clave sin cifrar.' }, null, 2),
-      'application/json');
-  });
-  $('#btnImportar').addEventListener('click', () => $('#fileImport').click());
-  $('#fileImport').addEventListener('change', (e) => {
-    const f = e.target.files && e.target.files[0]; if (!f) return;
-    const fr = new FileReader();
-    fr.onload = () => {
-      try {
-        const d = JSON.parse(fr.result);
-        R = Object.assign(vacio(), d); delete R._aviso;
-        diaActivo = 0; pintarTodo(); guardar();
-        toast(`Rutina de ${R.alumno || 'alumno'} cargada`);
-      } catch (err) { toast('Ese archivo no es un respaldo válido'); }
-      e.target.value = '';
-    };
-    fr.readAsText(f);
+  $('#btnFileHtml').addEventListener('click', () => {
+    descargar('index.html', plantilla(datosRutina(), '', Date.now().toString(36)), 'text/html');
   });
   $('#btnImportarLink').addEventListener('click', () => {
-    const url = prompt('Pega el link completo del alumno (con la parte del #):');
+    const url = prompt('Pega el link del alumno:');
     if (url) importarDesdeLink(url);
   });
 
@@ -1586,7 +1662,7 @@ ${todos.map(linea).join('\n')}
     pintarFiltros(); pintarBiblio(); pintarDias(); pintarLink();
   }
 
-  (async function inicio() {
+  (function inicio() {
     // Arranca en oscuro, que es como se pidió; el interruptor guarda la elección.
     let tema = 'oscuro';
     try { tema = localStorage.getItem(LS_TEMA) || 'oscuro'; } catch (e) {}
@@ -1596,13 +1672,9 @@ ${todos.map(linea).join('\n')}
     cargarExtras();
     llavero = leerLS(LS_LLAVERO, []);
     R = Object.assign(vacio(), leerLS(LS, {}));
-    if (!hayCripto()) {
-      toast('Ábrelo desde tu sitio con https: aquí no se puede cifrar');
-    } else {
-      if (!R.slug) R.slug = slugAuto();
-      if (!R.clave) R.clave = await nuevaClave();
-      guardar();
-    }
+    delete R.clave;                       // las claves ya no existen
+    if (!R.slug) R.slug = slugAuto();
+    guardar();
     pintarTodo();
     comprobarConexion();
   })();

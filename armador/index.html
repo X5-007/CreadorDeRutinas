@@ -142,13 +142,13 @@
       <div class="rail__bloque">
         <button class="btn btn--rail" id="btnPegar" type="button">Pegar rutina en texto</button>
         <button class="btn btn--rail" id="btnCargar" type="button">Cargar una rutina</button>
+        <button class="btn btn--rail" id="btnDuplicar" type="button">Usar como base para otra alumna</button>
         <button class="btn btn--rail" id="btnNueva" type="button">Rutina nueva</button>
       </div>
 
       <details class="rail__avanzado">
         <summary>Sin conexión a GitHub</summary>
         <button class="btn btn--rail" id="btnExportar" type="button">Descargar archivos</button>
-        <button class="btn btn--rail" id="btnImportar" type="button">Abrir respaldo</button>
         <button class="btn btn--rail" id="btnImportarLink" type="button">Abrir desde link</button>
       </details>
 
@@ -157,7 +157,6 @@
   </aside>
 </main>
 
-<input type="file" id="fileImport" accept=".json,application/json" hidden>
 <input type="file" id="fileClip" accept="image/gif,video/mp4,video/webm,video/quicktime,image/webp" hidden>
 
 <!-- ===================== MODALES ===================== -->
@@ -218,19 +217,7 @@
     <h2>Tus rutinas</h2>
     <p class="modal__sub">Las que has publicado desde este navegador. Toca el nombre para editarla.</p>
     <div class="lista-rutinas" id="listaRutinas"></div>
-    <details class="pegar__ayuda" style="margin-top:12px">
-      <summary>¿Qué hace «Pausar acceso»?</summary>
-      <ul>
-        <li><b>Pausar acceso</b> corta el link al instante. El que ya tiene tu alumna
-            deja de abrir la rutina, y también cualquier copia que haya reenviado.
-            En su lugar verá un aviso para escribirte por WhatsApp.</li>
-        <li>La rutina <b>no se borra</b>: sigue guardada y cifrada. Al <b>Reactivar</b>
-            te copio un mensaje con su link nuevo, listo para mandárselo.</li>
-        <li>El botón <b>✕</b> sí borra la rutina del servidor. Su link queda en
-            error 404 y no hay vuelta atrás.</li>
-        <li>Lo que ya se haya descargado o guardado en capturas no se puede quitar.</li>
-      </ul>
-    </details>
+    <p class="hint" style="margin-top:12px">Toca el nombre para editarla y volver a publicarla: el link de la alumna no cambia. La ✕ borra la rutina del servidor y su link da error 404.</p>
   </div>
 </div>
 
@@ -326,17 +313,12 @@
     <h2>Archivos de la rutina</h2>
     <div class="modal__acciones">
       <button class="btn btn--primary" id="btnFileHtml" type="button">Descargar index.html</button>
-      <button class="btn btn--fantasma" id="btnFileJson" type="button">Descargar respaldo</button>
     </div>
     <ol class="pasos">
       <li>Crea en tu computadora una carpeta llamada <code id="mRuta"></code> y mete dentro el <code>index.html</code>.</li>
       <li>En github.com, <b>Add file → Upload files</b> y arrastra <b>la carpeta completa</b>.</li>
       <li><b>Commit changes</b>.</li>
     </ol>
-    <div class="peligro">
-      <strong>El respaldo NO se sube a GitHub.</strong>
-      <p>Lleva la clave sin cifrar. Guárdalo en tu computadora: es lo que te deja volver a editar la rutina.</p>
-    </div>
   </div>
 </div>
 

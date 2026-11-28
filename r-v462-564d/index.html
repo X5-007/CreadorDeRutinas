@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="sin-js">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,6 +7,7 @@
 <meta name="description" content="Tu plan día por día, con video de cada ejercicio. Ábrelo desde el link que te mandaron.">
 <meta name="theme-color" content="#171512">
 <meta name="robots" content="noindex, nofollow">
+<meta name="version-rutina" content="mwzxgxl4">
 
 <!-- Vista previa al compartir por WhatsApp -->
 <meta property="og:type" content="article">
@@ -23,10 +24,13 @@
 <meta name="twitter:image" content="https://x5-007.github.io/CreadorDeRutinas/og.jpg">
 
 <link rel="icon" href="../img/perfil.png">
+<style>.sin-js #dias{display:none!important}</style>
+<link rel="stylesheet" href="../base/rutina.css">
+<!-- Las fuentes cargan sin bloquear: si tardan o no llegan, se lee igual -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../base/rutina.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap"></noscript>
 </head>
 <body>
 
@@ -35,8 +39,8 @@
     <img class="barra__foto" src="../img/perfil.webp" alt=""
          onerror="this.onerror=null;this.src='../img/perfil.png'">
     <div>
-      <div class="barra__nombre" id="coachNombre"></div>
-      <div class="barra__rol" id="coachRol"></div>
+      <div class="barra__nombre" id="coachNombre">Damian Torres</div>
+      <div class="barra__rol" id="coachRol">Coach de entrenamiento</div>
     </div>
   </div>
 </header>
@@ -44,31 +48,624 @@
 <section class="ficha">
   <div class="caja ficha__interior">
     <p class="antetitulo">Plan de entrenamiento</p>
-    <h1 id="alumno"></h1>
-    <p class="ficha__resumen" id="resumen"></p>
-    <div class="ficha__chips" id="chips"></div>
-    <div class="nota-coach" id="notaCoach"></div>
+    <h1 id="alumno">ANA</h1>
+    <p class="ficha__resumen" id="resumen">5 días de entrenamiento · 31 ejercicios</p>
+    <div class="ficha__chips" id="chips"><span class="chip chip--oro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg>Tonificar y Definir</span><span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>Entrenamiento Personal</span><span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>Hasta Posteriores Cambios</span><span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>Actualizada el 31 de octubre de 2026</span></div>
+    <div class="nota-coach" id="notaCoach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg><p>Sesión obligatoria de cardio al finalizar cada entrenamiento</p></div>
   </div>
 </section>
 
 <nav class="dias" id="dias" aria-label="Días de entrenamiento">
-  <div class="caja dias__scroll" id="diasTabs"></div>
+  <div class="caja dias__scroll" id="diasTabs">
+        <button class="dia-tab activa" data-dia="0" type="button">
+          <strong>Lunes</strong>
+          <span>Glúteo / Cuádriceps / Abductor / Pantorrilla Alta</span>
+        </button>
+        <button class="dia-tab" data-dia="1" type="button">
+          <strong>Martes</strong>
+          <span>Espalda / Hombro Posterior / Abdomen</span>
+        </button>
+        <button class="dia-tab" data-dia="2" type="button">
+          <strong>Miércoles</strong>
+          <span>Cuádriceps / Glúteo / Aductores</span>
+        </button>
+        <button class="dia-tab" data-dia="3" type="button">
+          <strong>Jueves</strong>
+          <span>Pecho / Hombro / Brazos</span>
+        </button>
+        <button class="dia-tab" data-dia="4" type="button">
+          <strong>Viernes</strong>
+          <span>Glúteo / Cuádriceps / Abductor / Pantorrilla Baja</span>
+        </button>
+  </div>
 </nav>
 
-<div id="diasPaneles"></div>
+<div id="diasPaneles">
+        <section class="dia" data-dia="0">
+          <div class="caja">
+            <header class="dia__cabeza">
+              <p class="antetitulo">Día 1 de 5</p>
+              <h2>Lunes</h2>
+              <p>Glúteo / Cuádriceps / Abductor / Pantorrilla Alta</p>
+            </header>
+            
+        <section class="bloque">
+          <h3 class="bloque__titulo">Glúteo</h3>
+          <div class="ejercicios">
+            
+        <article class="ej">
+          <div class="ej__media">
+            <span class="ej__num">1</span>
+            <img src="../clips/peso-muerto-rumano.gif" alt="" loading="lazy">
+          </div>
+          <div class="ej__cuerpo">
+            <h4 class="ej__nombre">Peso muerto rumano</h4>
+            <div class="ej__datos"><span class="dato dato--series"><b>4</b><span>series</span></span><span class="dato"><b>8-12</b><span>reps</span></span><span class="dato"><b>3 min</b><span>descanso</span></span></div>
+            
+          </div>
+        </article>
+        <article class="ej">
+          <div class="ej__media">
+            <span class="ej__num">2</span>
+            <img src="../clips/sentadilla-sumo.webp" alt="" loading="lazy">
+          </div>
+          <div class="ej__cuerpo">
+            <h4 class="ej__nombre">Sentadilla Sumo</h4>
+            <div class="ej__datos"><span class="dato dato--series"><b>4</b><span>series</span></span><span class="dato"><b>8-12</b><span>reps</span></span><span class="dato"><b>3 min</b><span>descanso</span></span></div>
+            
+          </div>
+        </article>
+          </div>
+        </section>
+        <section class="bloque">
+          <h3 class="bloque__titulo">Cuádriceps</h3>
+          <div class="ejercicios">
+            
+        <article class="ej">
+          <div class="ej__media">
+            <span class="ej__num">3</span>
+            <img src="../clips/extension-cuadriceps.gif" alt="" loading="lazy">
+          </div>
+          <div class="ej__cuerpo">
+            <h4 class="ej__nombre">Extensiones de cuádriceps</h4>
+            <div class="ej__datos"><span class="dato dato--series"><b>3</b><span>series</span></span><span class="dato"><b>10-15</b><span>reps</span></span><span class="dato"><b>3 min</b><span>descanso</span></span></div>
+            
+          </div>
+        </article>
+          </div>
+        </section>
+        <section class="bloque">
+          <h3 class="bloque__titulo">Femoral</h3>
+          <div class="ejercicios">
+            
+        <article class="ej">
+          <div class="ej__media">
+            <span class="ej__num">4</span>
+            <img src="../clips/curl-femoral-acostado.gif" alt="" loading="lazy">
+          </div>
+          <div class="ej__cuerpo">
+            <h4 class="ej__nombre">Curl femoral acostado</h4>
+            <div class="ej__datos"><span class="dato dato--series"><b>3</b><span>series</span></span><span class="dato"><b>10-15</b><span>reps</span></span><span class="dato"><b>3 min</b><span>descanso</span></span></div>
+            
+          </div>
+        </article>
+          </div>
+        </section>
+        <section class="bloque">
+          <h3 class="bloque__titulo">Abductor y Aductor</h3>
+          <div class="ejercicios">
+            
+        <article class="ej">
+          <div class="ej__media">
+            <span class="ej__num">5</span>
+            <img src="../clips/abductores-maquina.gif" alt="" loading="lazy">
+          </div>
+          <div class="ej__cuerpo">
+            <h4 class="ej__nombre">Abductores en máquina</h4>
+            <div class="ej__datos"><span class="dato dato--series"><b>4</b><span>series</span></span><span class="dato"><b>10-15</b><span>reps</span></span><span class="dato"><b>3 min</b><span>descanso</span></span></div>
+            
+          </div>
+        </article>
+          </div>
+        </section>
+        <section class="bloque">
+          <h3 class="bloque__titulo">Pantorrillas</h3>
+          <div class="ejercicios">
+            
+        <article class="ej">
+          <div class="ej__media">
+            <span class="ej__num">6</span>
+            <img src="../clips/pantorrilla-alta-maquina.gif" alt="" loading="lazy">
+          </div>
+          <div class="ej__cuerpo">
+            <h4 class="ej__nombre">Pantorrilla alta en máquina</h4>
+            <div class="ej__datos"><span class="dato dato--series"><b>4</b><span>series</span></span><span class="dato"><b>10-15</b><span>reps</span></span><span class="dato"><b>3 min</b><span>descanso</span></span></div>
+            
+          </div>
+        </article>
+          </div>
+        </section>
+          </div>
+        </section>
+        <section class="dia" data-dia="1">
+          <div class="caja">
+            <header class="dia__cabeza">
+              <p class="antetitulo">Día 2 de 5</p>
+              <h2>Martes</h2>
+              <p>Espalda / Hombro Posterior / Abdomen</p>
+            </header>
+            
+        <section class="bloque">
+          <h3 class="bloque__titulo">Espalda</h3>
+          <div class="ejercicios">
+            
+        <article class="ej">
+          <div class="ej__media">
+            <span class="ej__num">1</span>
+            <img src="../clips/jalon-al-pecho.gif" alt="" loading="lazy">
+          </div>
+          <div class="ej__cuerpo">
+            <h4 class="ej__nombre">Jalón al pecho</h4>
+            <div class="ej__datos"><span class="dato dato--series"><b>4</b><span>series</span></span><span class="dato"><b>10-12</b><span>reps</span></span><span class="dato"><b>3 min</b><span>descanso</span></span></div>
+            
+          </div>
+        </article>
+        <article class="ej">
+          <div class="ej__media">
+            <span class="ej__num">2</span>
+            <img src="../clips/remo-en-maquina.gif" alt="" loading="lazy">
+          </div>
+          <div class="ej__cuerpo">
+            <h4 class="ej__nombre">Remo en máquina</h4>
+            <div class="ej__datos"><span class="dato dato--series"><b>4</b><span>series</span></span><span class="dato"><b>10-12</b><span>reps</span></span><span class="dato"><b>3 min</b><span>descanso</span></span></div>
+            
+          </div>
+        </article>
+          </div>
+        </section>
+        <section class="bloque">
+          <h3 class="bloque__titulo">Hombro</h3>
+          <div class="ejercicios">
+            
+        <article class="ej">
+          <div class="ej__media">
+            <span class="ej__num">3</span>
+            <img src="../clips/face-pull.gif" alt="" loading="lazy">
+          </div>
+          <div class="ej__cuerpo">
+            <h4 class="ej__nombre">Face pull</h4>
+            <div class="ej__datos"><span class="dato dato--series"><b>4</b><span>series</span></span><span class="dato"><b>10-15</b><span>reps</span></span><span class="dato"><b>3 min</b><span>descanso</span></span></div>
+            
+          </div>
+        </article>
+        <article class="ej">
+          <div class="ej__media">
+            <span class="ej__num">4</span>
+            <img src="../clips/jalon-katana.gif" alt="" loading="lazy">
+          </div>
+          <div class="ej__cuerpo">
+            <h4 class="ej__nombre">Jalón katana</h4>
+            <div class="ej__datos"><span class="dato dato--series"><b>3</b><span>series</span></span><span class="dato"><b>10-15</b><span>reps</span></span><span class="dato"><b>3 min</b><span>descanso</span></span></div>
+            
+          </div>
+        </article>
+          </div>
+        </section>
+        <section class="bloque">
+          <h3 class="bloque__titulo">Abdomen</h3>
+          <div class="ejercicios">
+            
+        <article class="ej">
+          <div class="ej__media">
+            <span class="ej__num">5</span>
+            <img src="../clips/crunch-maquina.gif" alt="" loading="lazy">
+          </div>
+          <div class="ej__cuerpo">
+            <h4 class="ej__nombre">Crunch en máquina</h4>
+            <div class="ej__datos"><span class="dato dato--series"><b>4</b><span>series</span></span><span class="dato"><b>10-12</b><span>reps</span></span><span class="dato"><b>3 min</b><span>descanso</span></span></div>
+            
+          </div>
+        </article>
+        <article class="ej">
+          <div class="ej__media">
+            <span class="ej__num">6</span>
+            <img src="../clips/plancha.gif" alt="" loading="lazy">
+          </div>
+          <div class="ej__cuerpo">
+            <h4 class="ej__nombre">Plancha</h4>
+            <div class="ej__datos"><span class="dato dato--series"><b>2</b><span>series</span></span><span class="dato"><b>1-2 min</b><span>reps</span></span><span class="dato"><b>3 min</b><span>descanso</span></span></div>
+            
+          </div>
+        </article>
+          </div>
+        </section>
+          </div>
+        </section>
+        <section class="dia" data-dia="2">
+          <div class="caja">
+            <header class="dia__cabeza">
+              <p class="antetitulo">Día 3 de 5</p>
+              <h2>Miércoles</h2>
+              <p>Cuádriceps / Glúteo / Aductores</p>
+            </header>
+            
+        <section class="bloque">
+          <h3 class="bloque__titulo">Cuádriceps</h3>
+          <div class="ejercicios">
+            
+        <article class="ej">
+          <div class="ej__media">
+            <span class="ej__num">1</span>
+            <img src="../clips/sentadilla-smith.webp" alt="" loading="lazy">
+          </div>
+          <div class="ej__cuerpo">
+            <h4 class="ej__nombre">Sentadilla en Smith</h4>
+            <div class="ej__datos"><span class="dato dato--series"><b>4</b><span>series</span></span><span class="dato"><b>8-12</b><span>reps</span></span><span class="dato"><b>3 min</b><span>descanso</span></span></div>
+            
+          </div>
+        </article>
+        <article class="ej">
+          <div class="ej__media">
+            <span class="ej__num">2</span>
+            <img src="../clips/prensa-piernas.gif" alt="" loading="lazy">
+          </div>
+          <div class="ej__cuerpo">
+            <h4 class="ej__nombre">Prensa de piernas</h4>
+            <div class="ej__datos"><span class="dato dato--series"><b>4</b><span>series</span></span><span class="dato"><b>10-12</b><span>reps</span></span><span class="dato"><b>3 min</b><span>descanso</span></span></div>
+            
+          </div>
+        </article>
+          </div>
+        </section>
+        <section class="bloque">
+          <h3 class="bloque__titulo">Glúteo</h3>
+          <div class="ejercicios">
+            
+        <article class="ej">
+          <div class="ej__media">
+            <span class="ej__num">3</span>
+            <img src="../clips/sentadilla-bulgara.gif" alt="" loading="lazy">
+          </div>
+          <div class="ej__cuerpo">
+            <h4 class="ej__nombre">Sentadilla búlgara</h4>
+            <div class="ej__datos"><span class="dato dato--series"><b>3</b><span>series</span></span><span class="dato"><b>8-12</b><span>reps</span></span><span class="dato"><b>3 min</b><span>descanso</span></span></div>
+            
+          </div>
+        </article>
+          </div>
+        </section>
+        <section class="bloque">
+          <h3 class="bloque__titulo">Femoral</h3>
+          <div class="ejercicios">
+            
+        <article class="ej">
+          <div class="ej__media">
+            <span class="ej__num">4</span>
+            <img src="../clips/curl-femoral-sentado.gif" alt="" loading="lazy">
+          </div>
+          <div class="ej__cuerpo">
+            <h4 class="ej__nombre">Curl femoral sentado</h4>
+            <div class="ej__datos"><span class="dato dato--series"><b>4</b><span>series</span></span><span class="dato"><b>10-15</b><span>reps</span></span><span class="dato"><b>3 min</b><span>descanso</span></span></div>
+            
+          </div>
+        </article>
+          </div>
+        </section>
+        <section class="bloque">
+          <h3 class="bloque__titulo">Cuádriceps</h3>
+          <div class="ejercicios">
+            
+        <article class="ej">
+          <div class="ej__media">
+            <span class="ej__num">5</span>
+            <img src="../clips/extension-cuadriceps.gif" alt="" loading="lazy">
+          </div>
+          <div class="ej__cuerpo">
+            <h4 class="ej__nombre">Extensiones de cuádriceps</h4>
+            <div class="ej__datos"><span class="dato dato--series"><b>4</b><span>series</span></span><span class="dato"><b>10-15</b><span>reps</span></span><span class="dato"><b>3 min</b><span>descanso</span></span></div>
+            
+          </div>
+        </article>
+          </div>
+        </section>
+        <section class="bloque">
+          <h3 class="bloque__titulo">Abductor y Aductor</h3>
+          <div class="ejercicios">
+            
+        <article class="ej">
+          <div class="ej__media">
+            <span class="ej__num">6</span>
+            <img src="../clips/aductor-maquina.gif" alt="" loading="lazy">
+          </div>
+          <div class="ej__cuerpo">
+            <h4 class="ej__nombre">Aductor en máquina</h4>
+            <div class="ej__datos"><span class="dato dato--series"><b>4</b><span>series</span></span><span class="dato"><b>12-15</b><span>reps</span></span><span class="dato"><b>3 min</b><span>descanso</span></span></div>
+            
+          </div>
+        </article>
+          </div>
+        </section>
+          </div>
+        </section>
+        <section class="dia" data-dia="3">
+          <div class="caja">
+            <header class="dia__cabeza">
+              <p class="antetitulo">Día 4 de 5</p>
+              <h2>Jueves</h2>
+              <p>Pecho / Hombro / Brazos</p>
+            </header>
+            
+        <section class="bloque">
+          <h3 class="bloque__titulo">Pecho</h3>
+          <div class="ejercicios">
+            
+        <article class="ej">
+          <div class="ej__media">
+            <span class="ej__num">1</span>
+            <img src="../clips/press-en-maquina.gif" alt="" loading="lazy">
+          </div>
+          <div class="ej__cuerpo">
+            <h4 class="ej__nombre">Press en máquina</h4>
+            <div class="ej__datos"><span class="dato dato--series"><b>4</b><span>series</span></span><span class="dato"><b>10-12</b><span>reps</span></span><span class="dato"><b>3 min</b><span>descanso</span></span></div>
+            
+          </div>
+        </article>
+          </div>
+        </section>
+        <section class="bloque">
+          <h3 class="bloque__titulo">Hombro</h3>
+          <div class="ejercicios">
+            
+        <article class="ej">
+          <div class="ej__media">
+            <span class="ej__num">2</span>
+            <img src="../clips/press-militar-maquina.gif" alt="" loading="lazy">
+          </div>
+          <div class="ej__cuerpo">
+            <h4 class="ej__nombre">Press militar en máquina</h4>
+            <div class="ej__datos"><span class="dato dato--series"><b>4</b><span>series</span></span><span class="dato"><b>10-12</b><span>reps</span></span><span class="dato"><b>3 min</b><span>descanso</span></span></div>
+            
+          </div>
+        </article>
+        <article class="ej">
+          <div class="ej__media">
+            <span class="ej__num">3</span>
+            <img src="../clips/laterales-mancuernas.gif" alt="" loading="lazy">
+          </div>
+          <div class="ej__cuerpo">
+            <h4 class="ej__nombre">Elevaciones laterales</h4>
+            <div class="ej__datos"><span class="dato dato--series"><b>4</b><span>series</span></span><span class="dato"><b>10-15</b><span>reps</span></span><span class="dato"><b>3 min</b><span>descanso</span></span></div>
+            
+          </div>
+        </article>
+          </div>
+        </section>
+        <section class="bloque">
+          <h3 class="bloque__titulo">Bíceps</h3>
+          <div class="ejercicios">
+            
+        <article class="ej">
+          <div class="ej__media">
+            <span class="ej__num">4</span>
+            <img src="../clips/curl-biceps-mancuernas.gif" alt="" loading="lazy">
+          </div>
+          <div class="ej__cuerpo">
+            <h4 class="ej__nombre">Curl de bíceps con mancuernas</h4>
+            <div class="ej__datos"><span class="dato dato--series"><b>4</b><span>series</span></span><span class="dato"><b>10-15</b><span>reps</span></span><span class="dato"><b>3 min</b><span>descanso</span></span></div>
+            
+          </div>
+        </article>
+        <article class="ej">
+          <div class="ej__media">
+            <span class="ej__num">5</span>
+            <img src="../clips/curl-martillo.gif" alt="" loading="lazy">
+          </div>
+          <div class="ej__cuerpo">
+            <h4 class="ej__nombre">Curl martillo</h4>
+            <div class="ej__datos"><span class="dato dato--series"><b>3</b><span>series</span></span><span class="dato"><b>10-15</b><span>reps</span></span><span class="dato"><b>3 min</b><span>descanso</span></span></div>
+            
+          </div>
+        </article>
+          </div>
+        </section>
+        <section class="bloque">
+          <h3 class="bloque__titulo">Tríceps</h3>
+          <div class="ejercicios">
+            
+        <article class="ej">
+          <div class="ej__media">
+            <span class="ej__num">6</span>
+            <img src="../clips/jalon-polea-triceps.gif" alt="" loading="lazy">
+          </div>
+          <div class="ej__cuerpo">
+            <h4 class="ej__nombre">Jalón de tríceps en polea</h4>
+            <div class="ej__datos"><span class="dato dato--series"><b>4</b><span>series</span></span><span class="dato"><b>10-15</b><span>reps</span></span><span class="dato"><b>3 min</b><span>descanso</span></span></div>
+            
+          </div>
+        </article>
+        <article class="ej">
+          <div class="ej__media">
+            <span class="ej__num">7</span>
+            <img src="../clips/triceps-copa.gif" alt="" loading="lazy">
+          </div>
+          <div class="ej__cuerpo">
+            <h4 class="ej__nombre">Tríceps Copa</h4>
+            <div class="ej__datos"><span class="dato dato--series"><b>3</b><span>series</span></span><span class="dato"><b>10-15</b><span>reps</span></span><span class="dato"><b>3 min</b><span>descanso</span></span></div>
+            
+          </div>
+        </article>
+          </div>
+        </section>
+          </div>
+        </section>
+        <section class="dia" data-dia="4">
+          <div class="caja">
+            <header class="dia__cabeza">
+              <p class="antetitulo">Día 5 de 5</p>
+              <h2>Viernes</h2>
+              <p>Glúteo / Cuádriceps / Abductor / Pantorrilla Baja</p>
+            </header>
+            
+        <section class="bloque">
+          <h3 class="bloque__titulo">Glúteo</h3>
+          <div class="ejercicios">
+            
+        <article class="ej">
+          <div class="ej__media">
+            <span class="ej__num">1</span>
+            <img src="../clips/peso-muerto-piernas-rigidas.gif" alt="" loading="lazy">
+          </div>
+          <div class="ej__cuerpo">
+            <h4 class="ej__nombre">Peso muerto piernas rígidas</h4>
+            <div class="ej__datos"><span class="dato dato--series"><b>4</b><span>series</span></span><span class="dato"><b>8-12</b><span>reps</span></span><span class="dato"><b>3 min</b><span>descanso</span></span></div>
+            
+          </div>
+        </article>
+        <article class="ej">
+          <div class="ej__media">
+            <span class="ej__num">2</span>
+            <img src="../clips/sentadilla-sumo.webp" alt="" loading="lazy">
+          </div>
+          <div class="ej__cuerpo">
+            <h4 class="ej__nombre">Sentadilla Sumo</h4>
+            <div class="ej__datos"><span class="dato dato--series"><b>4</b><span>series</span></span><span class="dato"><b>8-12</b><span>reps</span></span><span class="dato"><b>3 min</b><span>descanso</span></span></div>
+            
+          </div>
+        </article>
+          </div>
+        </section>
+        <section class="bloque">
+          <h3 class="bloque__titulo">Femoral</h3>
+          <div class="ejercicios">
+            
+        <article class="ej">
+          <div class="ej__media">
+            <span class="ej__num">3</span>
+            <img src="../clips/curl-femoral-acostado.gif" alt="" loading="lazy">
+          </div>
+          <div class="ej__cuerpo">
+            <h4 class="ej__nombre">Curl femoral acostado</h4>
+            <div class="ej__datos"><span class="dato dato--series"><b>4</b><span>series</span></span><span class="dato"><b>10-15</b><span>reps</span></span><span class="dato"><b>3 min</b><span>descanso</span></span></div>
+            
+          </div>
+        </article>
+          </div>
+        </section>
+        <section class="bloque">
+          <h3 class="bloque__titulo">Cuádriceps</h3>
+          <div class="ejercicios">
+            
+        <article class="ej">
+          <div class="ej__media">
+            <span class="ej__num">4</span>
+            <img src="../clips/extension-cuadriceps.gif" alt="" loading="lazy">
+          </div>
+          <div class="ej__cuerpo">
+            <h4 class="ej__nombre">Extensiones de cuádriceps</h4>
+            <div class="ej__datos"><span class="dato dato--series"><b>3</b><span>series</span></span><span class="dato"><b>10-15</b><span>reps</span></span><span class="dato"><b>3 min</b><span>descanso</span></span></div>
+            
+          </div>
+        </article>
+          </div>
+        </section>
+        <section class="bloque">
+          <h3 class="bloque__titulo">Abductor y Aductor</h3>
+          <div class="ejercicios">
+            
+        <article class="ej">
+          <div class="ej__media">
+            <span class="ej__num">5</span>
+            <img src="../clips/abductores-maquina.gif" alt="" loading="lazy">
+          </div>
+          <div class="ej__cuerpo">
+            <h4 class="ej__nombre">Abductores en máquina</h4>
+            <div class="ej__datos"><span class="dato dato--series"><b>4</b><span>series</span></span><span class="dato"><b>10-15</b><span>reps</span></span><span class="dato"><b>3 min</b><span>descanso</span></span></div>
+            
+          </div>
+        </article>
+          </div>
+        </section>
+        <section class="bloque">
+          <h3 class="bloque__titulo">Pantorrillas</h3>
+          <div class="ejercicios">
+            
+        <article class="ej">
+          <div class="ej__media">
+            <span class="ej__num">6</span>
+            <img src="../clips/pantorrilla-baja-maquina.gif" alt="" loading="lazy">
+          </div>
+          <div class="ej__cuerpo">
+            <h4 class="ej__nombre">Pantorrilla baja en máquina</h4>
+            <div class="ej__datos"><span class="dato dato--series"><b>4</b><span>series</span></span><span class="dato"><b>10-15</b><span>reps</span></span><span class="dato"><b>3 min</b><span>descanso</span></span></div>
+            
+          </div>
+        </article>
+          </div>
+        </section>
+          </div>
+        </section>
+</div>
 
 <footer class="pie">
   <div class="caja">
     <img class="pie__foto" src="../img/perfil.webp" alt=""
          onerror="this.onerror=null;this.src='../img/perfil.png'">
-    <strong id="pieNombre"></strong>
-    <p id="pieRol"></p>
+    <strong id="pieNombre">Damian Torres</strong>
+    <p id="pieRol">Coach de entrenamiento</p>
   </div>
 </footer>
 
-<a class="wa-boton" id="waBoton" href="#"></a>
+<a class="wa-boton" id="waBoton" href="https://wa.me/523131536627?text=Hola%20Damian%20Torres%2C%20tengo%20una%20duda%20con%20mi%20rutina."><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.5-1.3A9 9 0 1 0 12 3zm0 16.2a7.2 7.2 0 0 1-3.7-1l-.3-.2-2.7.8.8-2.6-.2-.3A7.2 7.2 0 1 1 12 19.2zm4-5.4c-.2-.1-1.3-.6-1.5-.7-.2-.1-.3-.1-.5.1s-.6.7-.7.9-.3.2-.5.1a5.9 5.9 0 0 1-1.7-1 6.4 6.4 0 0 1-1.2-1.5c-.1-.2 0-.3.1-.4l.3-.4c.1-.1.1-.2.2-.4a.4.4 0 0 0 0-.4c-.1-.1-.5-1.2-.7-1.6s-.4-.4-.5-.4h-.4a.9.9 0 0 0-.6.3 2.6 2.6 0 0 0-.8 2c0 1.2.9 2.3 1 2.5s1.7 2.6 4.2 3.6a5.4 5.4 0 0 0 3.2.2 2.4 2.4 0 0 0 1.5-1.1c.2-.4.2-.7.1-.8s-.2-.1-.4-.2z"/></svg><span>Dudas con tu rutina</span></a>
 
-<script type="application/json" id="datos">{"v":1,"iv":"t5eQVj1_WYzTaXPe","d":"PRCET3icGCbYpql_eYm-uIY2siMvr5_DoAchzbLcYxtDYnKrnlRwlEFXoBfYaL54fNxbutDUeOdVZEs425BzL8QsmKxRbCDJCEFW_68HmxQFpcbPlq0zRFWP0ZGr_EOQqBGH7OxS0UkfY-uE3L5QpVKvVaVZJ5CuVJFHVM5EWoHFpzVqHseGN-RFLNrcwkSbhlbF8ikzyJaIpB2QyfsuVu0fclPIQaJ9_G2PKu7q_iw-9q4-qtAt-z2KZd-Ujhtx1VWaz-SKoTkyHZaNi8CwBzqc0HedQu3JVP-WCQYKAFcfHzCp8-NMGHGPIyO5QNZfIQTBuzAEH9bQaXtfDyXjqGV4iug8P5Fz3BtL_o9pXzhhLF1N0Wg8OFH8Mk2ZX2C-ECu3OJqZXihQl11iLgKuWyFOvI62gOZQB33f7jAYHPDJC0bkj1iBAKIUEdSFreEqsZpmXJ76gfabW6hd48SAmbhg5pwLSRB1CuNOKCyLvZxa3OgOVsSdy6TfXgRhUF6ZWo7MrqVAkB0OyRch3r3NN-CoplwjVfF1v0GZj7tHJyZj5juCd9OxmrbKoZpwrTVaQGrfiyEbGoeRz1iCuhCOIdOJWMRohaMDc6enxU_mzxCmvHUEo1P32IWjyh9MhsjHJWYs3LiIKaIe2G7jEeLsPePdyHlAxaICZD5BiZH-EgNNh50O7TcfzJkWeAxP0Nj5cqTmyFLNneOM1YOjRpHCqrA4P7xWzfqAii7YCuM7XUj3_n0l8VI7bE1IbySsmiyNchUJwmq2JpiWe9clqXrGCI--NS-NSbL89nXelGkRidj8aJsHomOGU6y3Kw6r1gp7GAo06N74ysjPRkeUKTu06wPQcncLWnoI61ZPcbYsQMUtosoAR0_FwkYwBrs_vr1EYXAgWZY5eCuc9pmWipzqhqPNOsLrNloerwaaRbqpP5rRApZplxqsJcgxluSgfamJ-XYB3s_XVO69pfClSeuA7hH_hwfYoVjncZ3G9TBwR7I3b8CU4XgoeaOTQ59IlSDF2hP0PpKUy0PkQMwKfctlGW8ohXjtoZKrhjBPFMghJcexdMYEuhgj_SSPN-p_x8r6k2mvpQP8i9YtG8LQfMFyDoJ_TSwL04ZZuE-_rgGaEE-8dS3CATTGC2QbtoJ-rNuqWFCLuUToZKULBWdw-t-3R1RHKrjYBujZ02DOi5c68fsIrLayJoKbnzewxR2V3ndd5C7emvDmwF5s2duQCbl1P77F8MT0o26d7I2E1Y94w0dD4Cda4REkgz2kiRhzGPdHwoKVyT3yJ3SchCN_vtgQtU2NqV0kdCsnQ817ZEvK02q59t_8LkjAZWV0z2KYH0K2ejpj7vSIOFjOedFr4u3mviW0x5lqXoFTWqtmJlfnNu1qlOzA1cNp-7OVtc0-g4Xna6F-8A0NWHWUdzApE1iliukNsz3k-QIPzfeYOhmPc9EHPxRQ8XRXrebpQW0qPvKxN2MEDmnl19Y2pzjuiYA-5GHudqvFvUwl2WQs-ANq-QHTxkI8wpM5YxZuKnTc3J9xtPX1c_UCzHLI8i0NzkIO1eBpcQbKf0wAgWRPyZ3bPcxqMBi4mSqWQZDa-s8NDmuFyGeQ6PGx3PHHlvg82utO6KrF_z4Y6CsUIv771kQZY7KaXhp4P7EbnI-r5BY9NPkXaS2dPwm855HQ6Q_rFZXnbZo_niWsKBwn3WTCGvafyPN25JPMb8d77bLtEC5HBgHjZ4M_8WvD8io7wsfUZHC8lXIi7k0U1SLgTzhfEo23XUrdJvXKrHYabDMo9Vs4nkzIkoCIdwqnqfmMfKb8jay25yuIfAimSBlhBkY8FiAGdHoos9l1zv_gcTto979KAC5rNhNSbcCp33t26R5nsE3zy0EGcVnrhklUb6SRaPyWtu2qYtXCK6WfDXgQgT2XjH-U4gAAiBMSWMQm8SFeuzaI0LpaFZSi0X7ypwhELEYZfp52tcslzrGzLDRrPCs9rHjASHuEA5U-tYrKkudOKDbcbzvK3kT9UTpTlPLMIsm0Ipk3_wMNn_vxF3mGC6Jy2rwLK_nzFdEx7Le1p2ga6Lc8IzzQd2rRi_tI3gyW_iCdR3ZPTYHmkngVfaAMgqf8rnlOJVyTR3iPhr6ZUock37NbjN2ABTc6Cc05Mif9KmSfx54OTB6PUUwN5H5GbTVTSoePmNmk-Ccx3WmejvpcG6MnBrXU33jJA12CcS0TM8105RW7BTPfeRzxfDBKdB5u2V5W2rAC1k3Xodd0jV60Ap2urc1ntL_EenrIPLFFIQ1_0-bYtzagF8SVvPC0TF5uGci4gUl6mQidGZl_76sHVIiBT7O2WEP6Q8a4ZJ_mZGjxiyxgWWtvIVibaZxn05CvbQdAm9uX7e-NUMedSz2_LaQcPbjq6CVPjM-Ny2Giykfb0UTSnD41BH-orwdOS6DzkyZhkJnojT85TOHIyOiPfuJv8igLH0uR7LJ_3gC2_cWEIFbDHb0NHXoE4oTxeH2T73w_GV9_O63jk0acdU99Qk8ZZ9G9hW9qlOFPD-1C3b4yH4w-X_1nmwdgIeruOH3RTEgdImqnAlmnfSN6DqTt42kBnUSjrGm-09lg5T4z4ByELOrUKpypgBDSw37fDniwie1uS59diBVj5eQrNmbS7XNQiUuz5R1EtxnmRhkCyP4DhE6FK7J-5Pp7UdepBAtHU3QxsPb4QLt_01cDsNYmjABJ5Fy_Ya-Q8geYCuGzdjKvunoRi_CkeUYTCVWhK-91yYO56_xpk1S_4VEojBi8NY8x9tffzyv3QhqFOslvVvhZke4c_EDfSlcdmDesdDSdoCPGUE9ysvvKR4tvc-d3giWv7ycQ_NZHHcgt4Brk0KM1_3MxSJn71Hdety3Z05ibNiI56fkU93C0UhJzkPhQHpwbgHOoLOdrx1QsCAr9weje9ZzqwGoSL82O7x6IlUlsDXSiM-OX4UrM9NWY5uaIEfZZrOc7iqLSH6Alxn9Vds3SFVFeeDaP0fbP0dA7tGvWnZjJrfsSz5Jz1nUQHDggeT8P0-NE15tqnsurLpj-v7Dxz9FzJVmQYlEwUIiVUIzmBO2o7RaswrQaTy8wWC6-1pA1U2XLzVAbOPAKvEPy-gUqLhzw7Z9WXcULA3S01lBfMwYaCve7yF7ezAlvRkyDYZpmpFV8dawYZk4ZL-xJUFdTInY7CuHRsVa-Y7qqw1wNPTqHCZkk3ADCZWKqEcQDQVUygvJComOsQbn-fSiwmnZ31i0iqZzDDwotg-lZhPj-vSIrRpoqqw-_gN0_6gepsGzHyccelTbh0YLzBlElqh7ELDS-Wich5Gxc-FfOTy0CEdKwaDanlLdRDry7NQXH4658u2CLft7M0jPwgGCQ5dhc1OrJXgZhi4dNNhg2lwrzoplNCVwkqNFDqhpMaMOSnwswoYaCEbMbHIiZlYYcCA4ttK6uUyTNEldj90Q02BQq49fyQVzhCNXP4-7OCucX7CV5-3Owvq6sFP5Nnra52TFl0I5gWy-PGDKMJsi_9KCbT_XkfrM3wpuX1-hCmdY5Oh5LPKYA8ra-9rdT_NxR94TzhmOXP3h2gMqjko5xkn5k05425PTq4d0Kz002_xP_nQpJeof4UALmRUZR7QRNh5o-Ro-wTloHBoxFkYb55Rh-d_qYk4SKxOljz2S-_-PnOk7k__Ryk4C5YmmYcj-nXCchbYe7F5gM2MynweHck61yPTTDe2ATMne8Cp_HFAFdj3uplfjgRj8B0lfU-gDXfZ9yydg88AckS3WqXs2UOFHo_YRJRRefauaRrYKcovO6JfVUSVMTf1MPCXdiWviOgipdDRPEc1eqEh2AsXAFSyZOcbWPkmxm_WWiF3BOpCi96moyrT2q_SctctEReJeQCgo2T6yL3XTurkKlVoqMx1OvnUxbHIFjyWaTv0vgzRmx2v1Bd3cP38w4UHTRU9TQ6IiGz0kfl8YV4nbDL8OX3vCpI6i_cyosrLRTRLTdlxzBIR8exxPLcylCuZAr4VZh7oOm3MQlNpljaVZJQ-IxTH2yvnMSu-PoFroOx2horM2W7eng79ml4b10d-BhJ4bo8uln2YhbieeM7Le1bk60VALT_eAIcDyeqn4pa0ZPRyWSUo92r4szRq0s0vVQvoOqIeKfrtO9nMPte7VXJ6kGku1dvOeiRA_UN-ejRY684caxNextJ_HRjeTJPYrCrxysDDheb0JufWOHyj0m_j6qqqH41binOEmt1hWpMKskDV4eqMdT2n7LQmFuT3M8eHzXXQ94CW2jiF-7sbiHsQvju7S2q6wbVMb43Ayn4RJddx_TbCLGn5Dryi1qbkTSIvoRCTxccQBvbxM7vT23SUtuUUsFK3mG9HcrjF5G-Ah5IjJc7o7MG1DsofFuBJCyl68Au4WQIt0Zqqc77BX4eugSP9oJ7b5MxOg5q_rlOqLlWap8dMAmWVnCRwRt2kzuNgYZ0kVsX_-dm6ImcRRpj4ORi9fRy8YRV3yABbly1c4YVMu-pScZrrvF3gT_Vavyy1PZWFZLGHw8IPyhtG68fz1W7kpOUe5PXmJ1Z6vdypdZupjPrqm0lMLH_0wsBh3oBIKHUW4ylp9Xf_1vdNZE_yAa2IAVwPGNk7reZC-dO2LGxvW4QqY-91YN0kjZBB08qYthRilr7ViGETdFhi7wzOABK0qUJS-AYCBfNvNgCCTdxrucr8fyhM9z8Afyfx4TmmMwoMiXCSD2Qt1z1XsIo-nm8FxxvB0SM2K5eKBVVOIR6tyap4KcdF4HKj3XpnQ7Yt3pyf3fqxdTnjvDT5O_nKZuWOS-K8j-qSwQj8U8zgBpItnOQBA1JIWCeDEeFYM4XH4PChIQWPrSLJSOa_afeRyaQJy1SyM8Z2mjUbwYhfhJOk8rhBgEnuQshs4DBpkzTTDvry9tYN2h3IeAhPheo9k4WgDHWVPgyh1BiehlWLh5k5UI1AZzNmJlcQVeHC_UI8W3tU76lSFLWtTdGDXXw9eoSNeP813IxGW_lvJNybrZRHaqdb803hoDW-0KQQO971AIwllIM23M8DiclleCNm5yarq8Xl26TbDG3iRYZLQmABSFWO7WNpYmV0qCEMl--W3GxlUeruaFXB7nOm8RawgxJzL5ujgC19QhHVLWyjvDU4eJyJeUX7B4M23rdWrbIizWvcF_0v_jm_oLp5Hh_Yij9oSyCpvBEMD_6tvMnryoURlik80zUq2oV9mnWBxfg7Y6sogE_YCmiHy4TyYuVyoQcwmWvJxY1CjYW7uKJ2f8xafr-qxHckx9pqSMYjPWjQIXwtKFyDYGLIBrbGul9LC_sdMy3wAzvJIzlPEPG2xXyLvQi5iY5PmYgGb4yFDjncl15hEgNXsEU1n58M94D_OMZY5sFWK6-GBN4X68e5D4Qr-tBcZaSS3W49FBno_9xuWTFuo-vDmoOkdaMLwKfPT37_tszG7uJjEIpd-tU3DUlx6i75MOgxxaGoRsnr9vd-8gTFZZqa0cKmfZu3WWNnDEr-Cv2jwpVFlbsc0J2PCxagTZvb9Z4W4l-2-KRuj1q0OfT-1VVefnsy1sNfpj2y6Ey2zqjwltBb2zU4gShyM0PV4Q0l1dW_vr7YdPVxGWqSWslC-OXqw1CK9btd2psgI85BWQYyBS64SF2SVE6Eo_-Mj3TyGJ3KPY2irWf-cf_hOegpeTzh6sN3E4PTsSUBk1v7NfzBu6lq-cTs4VbN9KMh5iUd-f_eogsuqToURdDA4wIR_SY3xJ1jGsRKXPaJ-dAfPNiiHMzgSy0qp34BtRq2L7DHeDn3k9iMLny_lx31qxtbduGJx2RIYp58TxQqmo4BLo2TqbbDgtfSMweJPDnGi67N-r9w90v6gMFUj9wPOWr80gUzU3j0LqBgMwEVKSAUBtdk7OapSZz6_S8mUsdivJt4A6w1KYimLygqhN0FhvJlxPftGSFGIoynhFIMz0K5B6qqz5ApKDsqrVinzVMga7YCYM-ZDsIyINapICADB8UvQtdAm1Roy0j44BOQSv2rJ85fdFZhRkO3vztPZxSa4_M28N6nv-i9hWQn3LJ6rzRSM5VV77dA_wQ7DlmUmkbs5omTiRAwdXphRDUblmSYDpbWz_296KQtmjMF7Bk9G1fO9QkaYcIEvWaH9yn4HG2_ck5S_Du0OWbCy3qsYBw983jMuLmiSHCvJYLY3k4tGSrOzgh8MC_rUq594CN8ZqQUOMXJukLlZQFZl88a2nqwcvYG7kcY6lxRkMvoAHUCClNPQTx1LtvkH70D3FiSvfxtMX8C115uG0WkxET2rdexDmfw5ktPc9bg8wiYSk9pWnbp4JVP9pX1FNLxPaLtYFSn6L3-15zJUaN1Kx12IXCxpeLvGSojnh-W1jNdbtDlZcgktnxmjVKRCIQc1GnW4dDHwwfukjzUgch-ishVKwDQIEWFNtquoT29Ufj81EdalosxW9dsNM0DSM67u0uLcd8g4BSl7eOej3jz7uXZvuldUKkpZKt73zNTWK2n9gOW_84wMqawRA-st2vL3ZL-oD8RNKe4iNQJmvbS7HSEuco7RxvEGUeUT04ZPqHZXyTSFWwvKcHItbK0wE7I47kgXc-YvgvSDrEhoZZcpHXmKkLQqWcwGcCdRbN4d_xeb9V9UNRyGACYlQjbi6ULlmBe-YbCNeHVA74JtmAUFJN-WoK7r3C6_vsrLO0VnQUae132D7Rhbqi48WLKWenDu_ppsUEWTZXg8VFl0ecFUN7W8bHHN_3KhgJApSFXrZ64hYRdU7mrZedALWBjb9bb9-CqYtRfqvE7LyM9KOOXzRKOljtDgJcuIOhPmLmrn18hjeTRhccyTq38MNcnWuPyYz7JtQnW8lbqbS6KzoDCeixyqNLGZDpg1TPyJ2LmFl8m4vK2mVDxx65C6Bk8DXYF20DDP8-EcIkG95LUfob7pwGDn5GK9DQEj8eW14VIjXTkU6ZsZi7uySIAqp-KefzUDtRii8YWWj9F4rBKly-P3CtC0IsVyifHJi93BTC1tDmV72PH0s5NCjwrUL6q1oM9hmLQpYd3SdgnCVqhwSHZcmoR9rZUZe5GZUoMZXH26jsiWlm4C02VN7anoQw3s4G9BzIgc9XXvEbf1Eq12D7M36VAK-_-BZGozuZe7CL1nHkbmvELhNzy-KKWdlP6O30yy-J1rN2cYS9CL6MGhyinZt6kKmROsIIpgHkYzAmiwhOHilA10bTFjlbicnxkGcGBAZDzKw4RdWYnaxWpYfAPWt-mw-x7VIFw4FmhMbOKutYbx2zQLb-w0VNG-HNQ7E9nnHxmkoCB89a6Y263ACYJvC5ZlgHH9oORfiAPkHGXlkV5CHlPOQirYAuhyLX_yuO_f48pxnvpxhI5EbsrBwayQTymDzlWdjXVDBEzAKj0BVKfS2dIqkQeejSTqdWT1eg6-PpKT3CPj5inmFvmyN0vI0NZDzlNZH5ke_T2P39L3a6orTAuHEvUueclbN5Jj13TKlER3h-yyOkrXVwslMgmb0chzbs86nZd_1JFI1Ggy2OaqMq0Q-xbaQXn4ezoCtm5MoDW1k_NHrnJ0cvT7m4oh_7QjCCCQzaAO71xvbSil7ojhhCJcr_237olure3c20m0k9p_UeuFJvVX2bNZUm7398lLbmMzCJq55jkOI79Q5TZeKZwTw87qcSpaZiViqYfncQgs8mMHnz23tlz6JtOJ0-I1Gog1xfl5kyJ8mHBb1hqSPDArl25GkMyXGOfoNsRQZi1ME2A9Me9cBm8_SP3-Qj3Z9McGAe3qDIvYVHeFoF9LBWm0h7KlIz8gHWewX7GNz-Y5Exw7eT1vgKsDeLbbHgT4lGVitYYlhDzRbMJ34W-a3Px34pOnL9XlCewkgPAx6n-3Gmue_coxcQq7ySIWFY3jhM5C-OeUeJxOpSAmA4LbHrNvpvFN65UibM2sWHRbVU7fNm7ezr-M8FrdO0qwvAPUN2arqgEigGl3jkbcW2b0-zvOhIeO-Wsmk7m5kLhqHfi338-hp7ztIZfwqtexI9goH_h0PsWkk28FWOXZKQ0A-7sOgl9viIhFLzcR0jh7BXeNAv0Ghje990uQIdCsGj--LmegzpNw1U1ImnBHNqgl3Y6E63HEDtGiMsg0wseXLpVieLrfhsBTSHlQoBI9zn0G5FBa0I1xV8PHX6i07nNAAi-2UlY2YJLtQTmP7J2hg_htCi2yDYLFA2TJKF9mGEYz_roECwlqcCBS7WVVOkoqTnNHstqPlXfzkqxwmoWEf_1QjAg3pyOumLgzfPFFCpoYkFWi5zM6iE0ws6C5YPZHuK0daCz8qm4Ntkb6w-mCg11VJVNa48k9g1gq9jiJD_M1rbjpRwrZ-EngGjzuSzaj0_64rQgeSR_ik20-5EumuMBIxBogRW5mjzv6MHVZ1ftCEWfRbUluvB91uR_P4w70yXgleTgHS63wLkQFXlEKUAQ2ANHmrGAjPpjM4KyIDtJGalZzZ9p00_EH50A1HeQXN5TchUki-10bo7SYOpcc1lBiPsF87X1bZ313h3tTJsz1bu3iQ_KyTO_KzBvE69was8EgBPQmuyeEb_iCppKE8vDn5HrufQgdPXodVRRhrOoFQ4ezaQ25MvpMXqJNXCMxNOkG0PqcuGpxGRm5NhSgK-Zrfi_nsVnGJcnkRW0ThuFZB_86dmIFXU_ZwSoSpNVEhXlfr7c5LhXM9roCFN1xtrE9qHCEFGWNWhOZmW_PYa2v9pakS-CqF2v74ijHDyYvB3BnoLsSW6HWUdjep7mv0br0ZV1jcGbkOiX4L5tpDqXoCCYCFdrdQukVaGDNiUQ4YKnQ_edWXZkLc7S4QSUcelVn40n7nMm5z7-D0An9X1dDb-gowLexvQQCBGVFbtyfBLbfNWKvunotzh1ct7cyjITQbx8PjRYELKmNxGvKcikw_aPKYyn1LI5Pz_lIovE2XCkMa84CkVZNZOSHvv2TRYcBMRnr_zfzX_t8AAXTzF2VP7XKXnTVVcD6-y1_YU57j74zdhjoSQ5zixg043MKumMUCVX50fp40Uobsq0qlX8bZ9AP_H_TGqfy4HlmPHzlkaXUZxqZX2PebG61sxJgUpRaygTh1rN0xb-t9DOo1ZCia4Ux3C4Hm5bXNuDP99fx_M5_YgYU_P46G_B21wnpLhtACyRqNq8YcO7DMtukvbSp5IL6Umq4eNDrrkBK-o2R4H6-NhDAQKVrM9JJ-O8R-vRlnDHUZyn_-CtZfGomH0KZ1rHTrvdZYP275MVzlLT7D2HNsI60OZtFuzM5ASWSpCxNnVUWKprpkqaXu1ZBS_oRviaK_EQfFyNuwhwhvfm4z_nj_HSThtPpz8V5kRqqyvAHLcyqvpaovlQCnRmzph2vrtjbWx6b1r8JkRDbW-vmVv38e5JDLXZSS3OzJVzbLDhGEvqFdvds0ABS_WfISC4lkUdbyTGtG"}</script>
-<script src="../base/rutina.js"></script>
+<script type="application/json" id="datos">{"version":4,"alumno":"ANA","objetivo":"Tonificar y Definir","paquete":"Entrenamiento Personal","vigencia":"Hasta Posteriores Cambios","actualizado":"2026-10-31","nota":"Sesión obligatoria de cardio al finalizar cada entrenamiento","coach":{"nombre":"Damian Torres","rol":"Coach de entrenamiento","whatsapp":"3131536627","lada":"52","mostrar":"313 153 6627"},"dias":[{"nombre":"Lunes","enfoque":"Glúteo / Cuádriceps / Abductor / Pantorrilla Alta","bloques":[{"grupo":"Glúteo","ejercicios":[{"nombre":"Peso muerto rumano","grupo":"Glúteo","clip":"peso-muerto-rumano.gif","poster":"peso-muerto-rumano.jpg","series":"4","reps":"8-12","descanso":"3 min","nota":""},{"nombre":"Sentadilla Sumo","grupo":"Glúteo","clip":"sentadilla-sumo.webp","poster":"sentadilla-sumo.jpg","series":"4","reps":"8-12","descanso":"3 min","nota":""}]},{"grupo":"Cuádriceps","ejercicios":[{"nombre":"Extensiones de cuádriceps","grupo":"Cuádriceps","clip":"extension-cuadriceps.gif","poster":"extension-cuadriceps.jpg","series":"3","reps":"10-15","descanso":"3 min","nota":""}]},{"grupo":"Femoral","ejercicios":[{"nombre":"Curl femoral acostado","grupo":"Femoral","clip":"curl-femoral-acostado.gif","poster":"curl-femoral-acostado.jpg","series":"3","reps":"10-15","descanso":"3 min","nota":""}]},{"grupo":"Abductor y Aductor","ejercicios":[{"nombre":"Abductores en máquina","grupo":"Abductor y Aductor","clip":"abductores-maquina.gif","poster":"abductores-maquina.jpg","series":"4","reps":"10-15","descanso":"3 min","nota":""}]},{"grupo":"Pantorrillas","ejercicios":[{"nombre":"Pantorrilla alta en máquina","grupo":"Pantorrillas","clip":"pantorrilla-alta-maquina.gif","poster":"pantorrilla-alta-maquina.jpg","series":"4","reps":"10-15","descanso":"3 min","nota":""}]}]},{"nombre":"Martes","enfoque":"Espalda / Hombro Posterior / Abdomen","bloques":[{"grupo":"Espalda","ejercicios":[{"nombre":"Jalón al pecho","grupo":"Espalda","clip":"jalon-al-pecho.gif","poster":"jalon-al-pecho.jpg","series":"4","reps":"10-12","descanso":"3 min","nota":""},{"nombre":"Remo en máquina","grupo":"Espalda","clip":"remo-en-maquina.gif","poster":"remo-en-maquina.jpg","series":"4","reps":"10-12","descanso":"3 min","nota":""}]},{"grupo":"Hombro","ejercicios":[{"nombre":"Face pull","grupo":"Hombro","clip":"face-pull.gif","poster":"face-pull.jpg","series":"4","reps":"10-15","descanso":"3 min","nota":""},{"nombre":"Jalón katana","grupo":"Hombro","clip":"jalon-katana.gif","poster":"jalon-katana.jpg","series":"3","reps":"10-15","descanso":"3 min","nota":""}]},{"grupo":"Abdomen","ejercicios":[{"nombre":"Crunch en máquina","grupo":"Abdomen","clip":"crunch-maquina.gif","poster":"crunch-maquina.jpg","series":"4","reps":"10-12","descanso":"3 min","nota":""},{"nombre":"Plancha","grupo":"Abdomen","clip":"plancha.gif","poster":"plancha.jpg","series":"2","reps":"1-2 min","descanso":"3 min","nota":""}]}]},{"nombre":"Miércoles","enfoque":"Cuádriceps / Glúteo / Aductores","bloques":[{"grupo":"Cuádriceps","ejercicios":[{"nombre":"Sentadilla en Smith","grupo":"Cuádriceps","clip":"sentadilla-smith.webp","poster":"sentadilla-smith.jpg","series":"4","reps":"8-12","descanso":"3 min","nota":""},{"nombre":"Prensa de piernas","grupo":"Cuádriceps","clip":"prensa-piernas.gif","poster":"prensa-piernas.jpg","series":"4","reps":"10-12","descanso":"3 min","nota":""}]},{"grupo":"Glúteo","ejercicios":[{"nombre":"Sentadilla búlgara","grupo":"Glúteo","clip":"sentadilla-bulgara.gif","poster":"sentadilla-bulgara.jpg","series":"3","reps":"8-12","descanso":"3 min","nota":""}]},{"grupo":"Femoral","ejercicios":[{"nombre":"Curl femoral sentado","grupo":"Femoral","clip":"curl-femoral-sentado.gif","poster":"curl-femoral-sentado.jpg","series":"4","reps":"10-15","descanso":"3 min","nota":""}]},{"grupo":"Cuádriceps","ejercicios":[{"nombre":"Extensiones de cuádriceps","grupo":"Cuádriceps","clip":"extension-cuadriceps.gif","poster":"extension-cuadriceps.jpg","series":"4","reps":"10-15","descanso":"3 min","nota":""}]},{"grupo":"Abductor y Aductor","ejercicios":[{"nombre":"Aductor en máquina","grupo":"Abductor y Aductor","clip":"aductor-maquina.gif","poster":"aductor-maquina.jpg","series":"4","reps":"12-15","descanso":"3 min","nota":""}]}]},{"nombre":"Jueves","enfoque":"Pecho / Hombro / Brazos","bloques":[{"grupo":"Pecho","ejercicios":[{"nombre":"Press en máquina","grupo":"Pecho","clip":"press-en-maquina.gif","poster":"press-en-maquina.jpg","series":"4","reps":"10-12","descanso":"3 min","nota":""}]},{"grupo":"Hombro","ejercicios":[{"nombre":"Press militar en máquina","grupo":"Hombro","clip":"press-militar-maquina.gif","poster":"press-militar-maquina.jpg","series":"4","reps":"10-12","descanso":"3 min","nota":""},{"nombre":"Elevaciones laterales","grupo":"Hombro","clip":"laterales-mancuernas.gif","poster":"laterales-mancuernas.jpg","series":"4","reps":"10-15","descanso":"3 min","nota":""}]},{"grupo":"Bíceps","ejercicios":[{"nombre":"Curl de bíceps con mancuernas","grupo":"Bíceps","clip":"curl-biceps-mancuernas.gif","poster":"curl-biceps-mancuernas.jpg","series":"4","reps":"10-15","descanso":"3 min","nota":""},{"nombre":"Curl martillo","grupo":"Bíceps","clip":"curl-martillo.gif","poster":"curl-martillo.jpg","series":"3","reps":"10-15","descanso":"3 min","nota":""}]},{"grupo":"Tríceps","ejercicios":[{"nombre":"Jalón de tríceps en polea","grupo":"Tríceps","clip":"jalon-polea-triceps.gif","poster":"jalon-polea-triceps.jpg","series":"4","reps":"10-15","descanso":"3 min","nota":""},{"nombre":"Tríceps Copa","grupo":"Tríceps","clip":"triceps-copa.gif","poster":"triceps-copa.jpg","series":"3","reps":"10-15","descanso":"3 min","nota":""}]}]},{"nombre":"Viernes","enfoque":"Glúteo / Cuádriceps / Abductor / Pantorrilla Baja","bloques":[{"grupo":"Glúteo","ejercicios":[{"nombre":"Peso muerto piernas rígidas","grupo":"Glúteo","clip":"peso-muerto-piernas-rigidas.gif","poster":"peso-muerto-piernas-rigidas.jpg","series":"4","reps":"8-12","descanso":"3 min","nota":""},{"nombre":"Sentadilla Sumo","grupo":"Glúteo","clip":"sentadilla-sumo.webp","poster":"sentadilla-sumo.jpg","series":"4","reps":"8-12","descanso":"3 min","nota":""}]},{"grupo":"Femoral","ejercicios":[{"nombre":"Curl femoral acostado","grupo":"Femoral","clip":"curl-femoral-acostado.gif","poster":"curl-femoral-acostado.jpg","series":"4","reps":"10-15","descanso":"3 min","nota":""}]},{"grupo":"Cuádriceps","ejercicios":[{"nombre":"Extensiones de cuádriceps","grupo":"Cuádriceps","clip":"extension-cuadriceps.gif","poster":"extension-cuadriceps.jpg","series":"3","reps":"10-15","descanso":"3 min","nota":""}]},{"grupo":"Abductor y Aductor","ejercicios":[{"nombre":"Abductores en máquina","grupo":"Abductor y Aductor","clip":"abductores-maquina.gif","poster":"abductores-maquina.jpg","series":"4","reps":"10-15","descanso":"3 min","nota":""}]},{"grupo":"Pantorrillas","ejercicios":[{"nombre":"Pantorrilla baja en máquina","grupo":"Pantorrillas","clip":"pantorrilla-baja-maquina.gif","poster":"pantorrilla-baja-maquina.jpg","series":"4","reps":"10-15","descanso":"3 min","nota":""}]}]}]}</script>
+<script>
+(function(){
+  var barra=document.getElementById('barra');
+  var tabs=document.getElementById('diasTabs');
+  var pan=document.getElementById('diasPaneles');
+  var menos=false;
+  try{menos=window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
+  function fija(){if(barra)barra.classList.toggle('esta-fija',window.scrollY>8);}
+  fija();window.addEventListener('scroll',fija,{passive:true});
+  function activar(v){
+    if(!v.getAttribute('src'))v.src=v.getAttribute('data-src');
+    var p=v.play();
+    if(p&&p.then){p.then(function(){v.parentNode.classList.remove('bloqueado');},function(){v.parentNode.classList.add('bloqueado');});}
+  }
+  var obs=null;
+  if('IntersectionObserver' in window&&!menos){
+    obs=new IntersectionObserver(function(es){
+      es.forEach(function(en){var v=en.target;if(en.isIntersecting)activar(v);else if(!v.paused)v.pause();});
+    },{rootMargin:'120px 0px',threshold:0.2});
+  }
+  function visibles(){
+    var vs=document.querySelectorAll('.dia:not([hidden]) .ej__video');
+    for(var i=0;i<vs.length;i++){
+      if(obs)obs.observe(vs[i]);
+      else if(!menos)activar(vs[i]);
+      else vs[i].parentNode.classList.add('bloqueado');
+    }
+  }
+  var ps=pan?pan.querySelectorAll('.dia'):[];
+  for(var i=1;i<ps.length;i++)ps[i].hidden=true;
+  document.documentElement.classList.remove('sin-js');
+  if(tabs){
+    tabs.addEventListener('click',function(e){
+      var b=e.target.closest?e.target.closest('.dia-tab'):null;if(!b)return;
+      var idx=b.getAttribute('data-dia');
+      var bs=tabs.querySelectorAll('.dia-tab');
+      for(var j=0;j<bs.length;j++)bs[j].classList.toggle('activa',bs[j]===b);
+      for(var k=0;k<ps.length;k++)ps[k].hidden=ps[k].getAttribute('data-dia')!==idx;
+      try{b.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'});
+          window.scrollTo({top:pan.offsetTop-110,behavior:'smooth'});}catch(x){}
+      visibles();
+    });
+  }
+  document.addEventListener('click',function(e){
+    var m=e.target.closest?e.target.closest('.ej__media.bloqueado'):null;if(!m)return;
+    var v=m.querySelector('video');if(v)activar(v);
+  });
+  visibles();
+})();</script>
 </body>
 </html>
